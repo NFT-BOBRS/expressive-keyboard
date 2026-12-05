@@ -334,6 +334,19 @@ body:not(.hasbg).st-glass .blob, body:not(.hasbg).st-matte .blob{opacity:.85}
 .tgr:active .tg::after{width:28px;height:28px;top:2px}
 .st-matte .tgr,.st-glass .tgr{background:color-mix(in srgb,var(--key) 50%,transparent);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+
+/* ================= панелька знаков (зажатая точка) ================= */
+#popm{position:fixed;z-index:11;display:none;flex-direction:column;gap:2px;padding:6px;border-radius:24px;
+  background:var(--key);color:var(--keyText);box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none}
+#popm.show{display:flex;animation:popIn .45s var(--spring)}
+@keyframes popIn{from{opacity:0;transform:translateY(12px) scale(.6)}}
+#popm .pr{display:flex;justify-content:center;gap:2px}
+#popm [data-c]{width:42px;height:50px;display:grid;place-items:center;font-size:24px;border-radius:14px;
+  transition:background .15s,color .15s,border-radius .4s var(--spring),transform .4s var(--spring)}
+#popm [data-c].on{background:var(--accent);color:var(--onAccent);border-radius:21px;transform:scale(1.08)}
+.st-matte #popm,.st-glass #popm{background:color-mix(in srgb,var(--key) 60%,transparent);
+  -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),0 10px 30px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -487,7 +500,7 @@ function render() {
      + key('lang', ICON.globe, 'fn', 'data-long="ime"')
      + key(',', ',', 'ch')
      + key('space', `<span>${lang === 'ru' ? 'Русский' : 'English'}</span>`, 'space')
-     + key('.', '.', 'ch')
+     + key('.', '.', 'ch', 'data-pop="punct"')
      + key('enter', ENTER[enterKind] || ENTER.enter, 'enter w15')
      + '</div>';
   keysEl.innerHTML = h;
@@ -802,6 +815,9 @@ keysEl.addEventListener('pointerdown', e => {
   if (s.k === 'bksp') {
     smartBackspace();
     s.t = setTimeout(() => { s.r = setInterval(() => OUT.backspace(), 50); }, 420);
+  } else if (el.dataset.pop) {
+    // зажатая точка: панелька со знаками препинания
+    s.t = setTimeout(() => { s.done = true; openPop(el, s); }, 350);
   } else if (el.dataset.alt || el.dataset.long) {
     s.t = setTimeout(() => {
       s.done = true;
@@ -857,6 +873,7 @@ function nearestKey(x, y, row) {
 
 // клавиатура спряталась посреди нажатия — гасим всё (иначе ⌫ стирает бесконечно)
 function releaseAll() {
+  closePop();
   pv.classList.remove('show'); pvKey = null;
   if (typeof stopEmoBksp === 'function') stopEmoBksp();
   for (const s of active.values()) { clearTimeout(s.t); clearInterval(s.r); s.el.classList.remove('down', 'pop'); }
@@ -871,7 +888,8 @@ function release(e) {
   active.delete(e.pointerId);
   clearTimeout(s.t);
   clearInterval(s.r);
-  if ((s.el.dataset.alt || s.el.dataset.long) && !s.done && e.type === 'pointerup') press(s.k);
+  if (s.pop) { const c = popEl.querySelector('.on'); closePop(); if (c && e.type === 'pointerup') OUT.type(c.dataset.c); }
+  else if ((s.el.dataset.alt || s.el.dataset.long || s.el.dataset.pop) && !s.done && e.type === 'pointerup') press(s.k);
   const el = s.el, dt = performance.now() - s.at;
   setTimeout(() => el.classList.remove('down', 'pop'), Math.max(0, 90 - dt));
   hidePreview(el);
@@ -882,6 +900,39 @@ document.addEventListener('pointerdown', e => {
   if (e.target.isConnected && !keysEl.contains(e.target) && !panel && !e.target.closest('#top')) {
     keysEl.dispatchEvent(new PointerEvent('pointerdown', e));
   }
+});
+// ---------- панелька знаков на зажатой точке ----------
+const POPS = { punct: [['^', '%', '$', '#'], ['@', "'", '!', '?', ',']] };
+const popEl = document.createElement('div');
+popEl.id = 'popm';
+document.body.appendChild(popEl);
+function openPop(el, s) {
+  s.pop = true;
+  A.haptic();
+  pv.classList.remove('show'); pvKey = null;
+  popEl.innerHTML = POPS[el.dataset.pop].map(row =>
+    '<div class="pr">' + row.map(c => `<div data-c="${esc(c)}">${esc(c)}</div>`).join('') + '</div>').join('');
+  popEl.querySelector('[data-c]').classList.add('on');
+  popEl.classList.add('show');
+  const r = el.getBoundingClientRect(), w = popEl.offsetWidth, h = popEl.offsetHeight;
+  popEl.style.left = Math.min(Math.max(4, r.right - w), innerWidth - w - 4) + 'px';
+  popEl.style.top = Math.max(2, r.top - h - 6) + 'px';
+  popEl.style.transformOrigin = `${r.left + r.width / 2 - parseFloat(popEl.style.left)}px 100%`;
+}
+function closePop() { popEl.classList.remove('show'); }
+// ведём палец — подсвечиваем ближайший знак
+window.addEventListener('pointermove', e => {
+  const s = active.get(e.pointerId);
+  if (!s || !s.pop) return;
+  let best = null, bd = Infinity;
+  for (const c of popEl.querySelectorAll('[data-c]')) {
+    const b = c.getBoundingClientRect();
+    const dx = Math.max(b.left - e.clientX, 0, e.clientX - b.right), dy = Math.max(b.top - e.clientY, 0, e.clientY - b.bottom);
+    const d = dx * dx + dy * dy * 0.6;
+    if (d < bd) { bd = d; best = c; }
+  }
+  const cur = popEl.querySelector('.on');
+  if (best && best !== cur) { cur && cur.classList.remove('on'); best.classList.add('on'); A.haptic(); }
 });
 window.addEventListener('pointerup', release);
 window.addEventListener('pointercancel', release);
