@@ -23,6 +23,11 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import org.json.JSONArray
 import org.json.JSONObject
+import com.google.mlkit.common.model.DownloadConditions
+import com.google.mlkit.nl.translate.TranslateLanguage
+import com.google.mlkit.nl.translate.Translation
+import com.google.mlkit.nl.translate.Translator
+import com.google.mlkit.nl.translate.TranslatorOptions
 import java.io.File
 
 class KeyboardService : InputMethodService() {
@@ -45,7 +50,11 @@ class KeyboardService : InputMethodService() {
         clipboard.addPrimaryClipChangedListener(clipListener)
     }
 
+    private var translator: Translator? = null
+    private var trPair = ""
+
     override fun onDestroy() {
+        translator?.close()
         clipboard.removePrimaryClipChangedListener(clipListener)
         super.onDestroy()
     }
@@ -71,10 +80,41 @@ class KeyboardService : InputMethodService() {
         w.loadUrl("file:///android_asset/keyboard.html")
         web = w
 
-        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val height = ((if (landscape) 210 else 292) * resources.displayMetrics.density).toInt()
         return FrameLayout(this).apply {
-            addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height))
+            addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, heightPx(prefs.getInt("h", 292))))
+        }
+    }
+
+    // высота клавиатуры (в dp) — в горизонтальном режиме ниже
+    private fun heightPx(dp: Int): Int {
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        return ((if (landscape) dp * 0.72f else dp.toFloat()) * resources.displayMetrics.density).toInt()
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
+        candidatesStart: Int, candidatesEnd: Int
+    ) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        updateWord()
+    }
+
+    // слово перед курсором — для подсказок Т9
+    private fun updateWord() {
+        val before = currentInputConnection?.getTextBeforeCursor(48, 0)?.toString() ?: ""
+        val word = Regex("[\\p{L}'-]+$").find(before)?.value ?: ""
+        js("onWord(${JSONObject.quote(word)})")
+    }
+
+    // можно ли показывать подсказки (не в паролях, почте и ссылках)
+    private fun suggestAllowed(): Boolean {
+        val t = currentInputEditorInfo?.inputType ?: return false
+        if ((t and InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false
+        return when (t and InputType.TYPE_MASK_VARIATION) {
+            InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,
+            InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_URI -> false
+            else -> true
         }
     }
 
@@ -103,6 +143,8 @@ class KeyboardService : InputMethodService() {
         js("setTheme($theme)")
         js("setEnter('${enterKind()}')")
         js("setMode('${modeOf()}')")
+        js("setSuggest(${suggestAllowed()})")
+        updateWord()
         js("onClipsChanged()")
         js("loadBg()")
         updateCaps()
@@ -283,6 +325,60 @@ class KeyboardService : InputMethodService() {
             File(filesDir, "bg.jpg").delete()
             prefs.edit().putLong("bgVer", System.currentTimeMillis()).apply()
             main.post { js("loadBg()") }
+        }
+
+        // ---- размер ----
+        @JavascriptInterface
+        fun setHeight(dp: Int, save: Boolean) {
+            main.post {
+                val safe = dp.coerceIn(200, 480)
+                if (save) prefs.edit().putInt("h", safe).apply()
+                val w = web ?: return@post
+                val lp = w.layoutParams ?: return@post
+                val px = heightPx(safe)
+                if (lp.height != px) { lp.height = px; w.layoutParams = lp }
+            }
+        }
+
+        // ---- Т9: заменить слово перед курсором ----
+        @JavascriptInterface
+        fun replaceWord(len: Int, text: String) {
+            main.post {
+                val ic = currentInputConnection ?: return@post
+                ic.beginBatchEdit()
+                if (len > 0) ic.deleteSurroundingText(len, 0)
+                ic.commitText(text, 1)
+                ic.endBatchEdit()
+                updateCaps()
+            }
+        }
+
+        // ---- переводчик (ML Kit, на телефоне) ----
+        @JavascriptInterface
+        fun translate(id: Int, text: String, from: String, to: String) {
+            main.post {
+                val src = TranslateLanguage.fromLanguageTag(from)
+                val dst = TranslateLanguage.fromLanguageTag(to)
+                if (src == null || dst == null || src == dst) {
+                    js("onTranslated($id, ${JSONObject.quote(text)})"); return@post
+                }
+                val pair = "$src-$dst"
+                if (pair != trPair) {
+                    translator?.close()
+                    translator = Translation.getClient(
+                        TranslatorOptions.Builder().setSourceLanguage(src).setTargetLanguage(dst).build()
+                    )
+                    trPair = pair
+                }
+                val tr = translator ?: return@post
+                val dl = tr.downloadModelIfNeeded(DownloadConditions.Builder().build())
+                if (!dl.isComplete) js("onTrStatus('load')")
+                dl.addOnSuccessListener {
+                    tr.translate(text)
+                        .addOnSuccessListener { out -> js("onTranslated($id, ${JSONObject.quote(out)})") }
+                        .addOnFailureListener { js("onTrStatus('error')") }
+                }.addOnFailureListener { js("onTrStatus('offline')") }
+            }
         }
 
         @JavascriptInterface

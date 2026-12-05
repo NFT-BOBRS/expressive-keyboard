@@ -28,3 +28,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
+
+dependencies {
+    // переводчик прямо на телефоне (Google ML Kit); языки скачиваются один раз
+    implementation("com.google.mlkit:translate:17.0.3")
+}
