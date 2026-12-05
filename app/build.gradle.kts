@@ -13,9 +13,18 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
-        // только процессоры телефонов (ARM) — без этого APK в разы тяжелее
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
+    // отдельный APK под каждый тип процессора телефона — так файл в разы легче
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
+    }
+    // нативные библиотеки (переводчик) храним сжатыми — меньше скачивать
+    packaging { jniLibs { useLegacyPackaging = true } }
     signingConfigs {
         getByName("debug") {
             storeFile = file("debug.keystore")
