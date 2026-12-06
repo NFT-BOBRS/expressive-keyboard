@@ -11,8 +11,10 @@ android {
         applicationId = "com.lev.expressive"
         minSdk = 29
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // номер сборки GitHub — каждое обновление получает свой номер и ставится поверх
+        val build = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+        versionCode = build
+        versionName = "1.$build"
     }
     // отдельный APK под каждый тип процессора телефона — так файл в разы легче
     splits {
@@ -20,7 +22,7 @@ android {
             isEnable = true
             reset()
             include("arm64-v8a", "armeabi-v7a")
-            isUniversalApk = false
+            isUniversalApk = true      // один файл, который ставится на любой телефон
         }
     }
     // нативные библиотеки (переводчик) храним сжатыми — меньше скачивать

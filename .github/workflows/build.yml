@@ -20,7 +20,8 @@ jobs:
       - run: gradle assembleDebug
       - run: |
           ls app/build/outputs/apk/debug/
-          mv app/build/outputs/apk/debug/app-arm64-v8a-debug.apk PRIMM.apk
+          mv app/build/outputs/apk/debug/app-universal-debug.apk PRIMM.apk
+          mv app/build/outputs/apk/debug/app-arm64-v8a-debug.apk PRIMM-64bit.apk
           mv app/build/outputs/apk/debug/app-armeabi-v7a-debug.apk PRIMM-32bit.apk
       - uses: softprops/action-gh-release@v2
         with:
@@ -28,4 +29,5 @@ jobs:
           name: PRIMM (сборка ${{ github.run_number }})
           files: |
             PRIMM.apk
+            PRIMM-64bit.apk
             PRIMM-32bit.apk
