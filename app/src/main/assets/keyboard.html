@@ -164,14 +164,6 @@ body{background:transparent}
 body.hasbg #bg::after{opacity:.28}
 body.hasbg.st-matte #bg::after{opacity:.18}
 body.hasbg.st-glass #bg::after{opacity:.08}
-.blob{position:absolute;border-radius:50%;filter:blur(30px);opacity:0;transition:opacity .6s}
-body:not(.hasbg).st-glass .blob, body:not(.hasbg).st-matte .blob{opacity:.85}
-.b1{width:260px;height:200px;left:-60px;top:-40px;background:var(--accent);animation:drift1 18s ease-in-out infinite alternate}
-.b2{width:240px;height:220px;right:-50px;top:60px;background:var(--press);animation:drift2 22s ease-in-out infinite alternate}
-.b3{width:220px;height:180px;left:30%;bottom:-70px;background:var(--fn);animation:drift3 26s ease-in-out infinite alternate}
-@keyframes drift1{to{transform:translate(120px,60px) scale(1.2)}}
-@keyframes drift2{to{transform:translate(-140px,40px) scale(.85)}}
-@keyframes drift3{to{transform:translate(-90px,-50px) scale(1.25)}}
 
 /* ================= превью буквы над пальцем ================= */
 #pv{position:fixed;z-index:10;pointer-events:none;display:grid;place-items:center;
@@ -207,51 +199,6 @@ body:not(.hasbg).st-glass .blob, body:not(.hasbg).st-matte .blob{opacity:.85}
 #setPanel>*:nth-child(6){animation-delay:.06s}#setPanel>*:nth-child(8){animation-delay:.08s}
 #setPanel>*:nth-child(10){animation-delay:.1s}
 
-/* ================= стиль: Матовый (M3 + стекло) ================= */
-.st-matte .k,.st-matte .ib,.st-matte .chip,.st-matte .card,.st-matte .seg div,.st-matte .fc,
-.st-matte #emoBar,.st-matte .tb,.st-matte .bgb,.st-matte .stc{
-  background:color-mix(in srgb,var(--key) 52%,transparent);
-  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent),0 2px 8px rgba(0,0,0,.06)}
-.st-matte .fn,.st-matte .ib,.st-matte .tb,.st-matte .eb{background:color-mix(in srgb,var(--fn) 62%,transparent)}
-.st-matte .k.down,.st-matte .card:active{background:color-mix(in srgb,var(--press) 78%,transparent)}
-.st-matte .k.pop,.st-matte .enter,.st-matte .shift.on,.st-matte .ib.on,.st-matte .seg div.sel,.st-matte .fc.sel,.st-matte .stc.sel{
-  background:color-mix(in srgb,var(--accent) 88%,transparent)}
-.st-matte .sb .cookie{fill:color-mix(in srgb,var(--fn) 70%,transparent)}
-.st-matte .sb.on .cookie{fill:var(--accent)}
-
-/* ================= стиль: Liquid Glass ================= */
-.st-glass{--gl:rgba(255,255,255,.16);--gl2:rgba(255,255,255,.04);--edge:rgba(255,255,255,.55)}
-/* тёмное стекло: затемняем, чтобы светлые буквы читались на любом фото */
-.st-glass.dark{--gl:rgba(18,16,28,.42);--gl2:rgba(18,16,28,.22);--edge:rgba(255,255,255,.35)}
-.st-glass.dark .k.down{background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(18,16,28,.2))}
-.st-glass .k,.st-glass .ib,.st-glass .chip,.st-glass .card,.st-glass .seg div,.st-glass .fc,
-.st-glass #emoBar,.st-glass .tb,.st-glass .eb,.st-glass .bgb,.st-glass .stc{
-  background:linear-gradient(160deg,var(--gl),var(--gl2));color:var(--keyText);
-  -webkit-backdrop-filter:blur(8px) saturate(1.9) brightness(1.08);backdrop-filter:blur(8px) saturate(1.9) brightness(1.08);
-  box-shadow:inset 0 1.5px 1px var(--edge),inset 0 -1px 1px rgba(255,255,255,.18),
-    inset 0 0 0 1px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.14);
-  text-shadow:0 1px 2px rgba(0,0,0,.18)}
-.st-glass .k{border-radius:15px}
-.st-glass .enter{border-radius:20px}
-.st-glass .space,.st-glass .shift.on{border-radius:999px}
-.st-glass .k::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.35),transparent 55%);opacity:.7;
-  transition:opacity .3s}
-.st-glass .k.down{background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.1));
-  transform:scale(1.12);border-radius:20px;
-  -webkit-backdrop-filter:blur(3px) saturate(2.4) brightness(1.2);backdrop-filter:blur(3px) saturate(2.4) brightness(1.2)}
-.st-glass .k.down::before{opacity:1}
-.st-glass .k.down.space{transform:scaleX(1.03) scaleY(1.1)}
-.st-glass .enter,.st-glass .shift.on,.st-glass .ib.on,.st-glass .seg div.sel,.st-glass .fc.sel,.st-glass .stc.sel,.st-glass .k.pop{
-  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 75%,transparent),color-mix(in srgb,var(--accent) 45%,transparent));
-  color:var(--onAccent);text-shadow:none}
-.st-glass .sb .cookie{fill:rgba(255,255,255,.2);stroke:rgba(255,255,255,.5);stroke-width:1}
-.st-glass .sb.on .cookie{fill:var(--accent)}
-.st-glass #pv{background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.12));color:var(--keyText);
-  -webkit-backdrop-filter:blur(10px) saturate(2);backdrop-filter:blur(10px) saturate(2);
-  box-shadow:inset 0 1.5px 1px var(--edge),inset 0 0 0 1px rgba(255,255,255,.2),0 10px 28px rgba(0,0,0,.2)}
-.st-glass .card:active,.st-glass .fc:active{transform:scale(1.04)}
 
 /* ================= настройки: стиль и фон ================= */
 .stl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -285,8 +232,6 @@ body:not(.hasbg).st-glass .blob, body:not(.hasbg).st-matte .blob{opacity:.85}
 #sugg div:nth-child(2){animation-delay:.03s}#sugg div:nth-child(3){animation-delay:.06s}
 #sugg div.fix{background:var(--fn);color:var(--fnText);font-weight:700}
 #sugg div:active{transform:scale(.92);border-radius:10px;background:var(--press)}
-.st-glass #sugg div.fix,.st-matte #sugg div.fix{background:color-mix(in srgb,var(--fn) 65%,transparent);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .k.fixed{animation:fixed .6s var(--spring)}
 @keyframes fixed{30%{transform:scale(1.06)}}
 
@@ -316,11 +261,6 @@ body:not(.hasbg).st-glass .blob, body:not(.hasbg).st-matte .blob{opacity:.85}
 .trout{font-size:15px;font-weight:600;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   min-height:19px;animation:fade .3s}
 .trout small{font-weight:500;opacity:.6;font-size:12px;color:var(--keyText)}
-.st-matte .trbox,.st-matte .trl div,.st-matte .trsrc,.st-matte .trx,
-.st-glass .trbox,.st-glass .trl div,.st-glass .trsrc,.st-glass .trx{
-  background:color-mix(in srgb,var(--key) 45%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
-  box-shadow:inset 0 1px 1px rgba(255,255,255,.35)}
-.st-matte .trl div.sel,.st-glass .trl div.sel{background:var(--accent)}
 
 /* ================= настройки: переключатели ================= */
 .tgr{display:flex;align-items:center;justify-content:space-between;height:46px;padding:0 6px 0 12px;border-radius:16px;
@@ -332,8 +272,6 @@ body:not(.hasbg).st-glass .blob, body:not(.hasbg).st-matte .blob{opacity:.85}
 .tg.on{background:var(--accent)}
 .tg.on::after{left:24px;top:4px;width:24px;height:24px;background:var(--onAccent);opacity:1}
 .tgr:active .tg::after{width:28px;height:28px;top:2px}
-.st-matte .tgr,.st-glass .tgr{background:color-mix(in srgb,var(--key) 50%,transparent);
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 
 /* ================= панелька знаков (зажатая точка) ================= */
 #popm{position:fixed;z-index:11;display:none;flex-direction:column;gap:2px;padding:6px;border-radius:24px;
@@ -344,13 +282,84 @@ body:not(.hasbg).st-glass .blob, body:not(.hasbg).st-matte .blob{opacity:.85}
 #popm [data-c]{width:42px;height:50px;display:grid;place-items:center;font-size:24px;border-radius:14px;
   transition:background .15s,color .15s,border-radius .4s var(--spring),transform .4s var(--spring)}
 #popm [data-c].on{background:var(--accent);color:var(--onAccent);border-radius:21px;transform:scale(1.08)}
-.st-matte #popm,.st-glass #popm{background:color-mix(in srgb,var(--key) 60%,transparent);
-  -webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.45),0 10px 30px rgba(0,0,0,.25)}
+
+/* =====================================================================
+   Матовый и Liquid Glass — БЕЗ живого размытия (оно и тормозило).
+   Фон размывается один раз в картинку (--frost), каждая стеклянная
+   деталь показывает свой кусочек этой картинки (--bx/--by из JS),
+   сверху — цветная "плёнка" --tint.
+   ===================================================================== */
+.st-matte .fz,.st-glass .fz{
+  background:var(--tint),var(--frost,none) var(--bx,0) var(--by,0)/var(--fw,100%) var(--fh,100%) no-repeat}
+.st-matte :where(.card,.seg div,.fc,#emoBar,.tb,.eb,.bgb,.stc,.tgr),
+.st-glass :where(.card,.seg div,.fc,#emoBar,.tb,.eb,.bgb,.stc,.tgr){background:var(--tint)}
+
+/* ---------- Матовый ---------- */
+.st-matte{--m-key:color-mix(in srgb,var(--key) 52%,transparent);--m-fn:color-mix(in srgb,var(--fn) 62%,transparent);
+  --m-press:color-mix(in srgb,var(--press) 78%,transparent);--m-acc:color-mix(in srgb,var(--accent) 88%,transparent)}
+.st-matte :where(.k,.ib,.chip,.card,.seg div,.fc,#emoBar,.tb,.bgb,.stc,.tgr,.trbox,.trl div,.trsrc,.trx,#popm,#pv){
+  --tint:linear-gradient(var(--m-key),var(--m-key));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent),0 2px 8px rgba(0,0,0,.06)}
+.st-matte :where(.fn,.ib,.tb,.eb,.trsrc,.trx,#sugg .fix){--tint:linear-gradient(var(--m-fn),var(--m-fn))}
+.st-matte :where(.k.down,.card:active){--tint:linear-gradient(var(--m-press),var(--m-press))}
+.st-matte :where(.k.pop,.enter,.shift.on,.ib.on,.seg div.sel,.fc.sel,.stc.sel,.trl div.sel){--tint:linear-gradient(var(--m-acc),var(--m-acc))}
+.st-matte #pv{--tint:linear-gradient(var(--m-acc),var(--m-acc))}
+.st-matte .sb .cookie{fill:color-mix(in srgb,var(--fn) 70%,transparent)}
+.st-matte .sb.on .cookie{fill:var(--accent)}
+
+/* ---------- Liquid Glass ---------- */
+.st-glass{--gl:rgba(255,255,255,.16);--gl2:rgba(255,255,255,.04);--edge:rgba(255,255,255,.55);
+  --g-down:linear-gradient(160deg,rgba(255,255,255,.32),rgba(255,255,255,.1))}
+/* тёмное стекло: затемняем, чтобы светлые буквы читались на любом фото */
+.st-glass.dark{--gl:rgba(18,16,28,.42);--gl2:rgba(18,16,28,.22);--edge:rgba(255,255,255,.35);
+  --g-down:linear-gradient(160deg,rgba(255,255,255,.18),rgba(18,16,28,.2))}
+.st-glass :where(.k,.ib,.chip,.card,.seg div,.fc,#emoBar,.tb,.eb,.bgb,.stc,.tgr,.trbox,.trl div,.trsrc,.trx,#popm,#pv,#sugg .fix){
+  --tint:linear-gradient(160deg,var(--gl),var(--gl2));color:var(--keyText);
+  box-shadow:inset 0 1.5px 1px var(--edge),inset 0 -1px 1px rgba(255,255,255,.18),
+    inset 0 0 0 1px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.14);
+  text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.st-glass .k{border-radius:15px}
+.st-glass .enter{border-radius:20px}
+.st-glass .space,.st-glass .shift.on{border-radius:999px}
+.st-glass .k::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.35),transparent 55%);opacity:.7;transition:opacity .3s}
+.st-glass .k.down{--tint:var(--g-down);transform:scale(1.12);border-radius:20px}
+.st-glass .k.down::before{opacity:1}
+.st-glass .k.down.space{transform:scaleX(1.03) scaleY(1.1)}
+.st-glass :where(.enter,.shift.on,.ib.on,.seg div.sel,.fc.sel,.stc.sel,.k.pop,.trl div.sel){
+  --tint:linear-gradient(160deg,color-mix(in srgb,var(--accent) 75%,transparent),color-mix(in srgb,var(--accent) 45%,transparent));
+  color:var(--onAccent);text-shadow:none}
+.st-glass #pv{--tint:linear-gradient(160deg,rgba(255,255,255,.4),rgba(255,255,255,.16))}
+.st-glass.dark #pv{--tint:linear-gradient(160deg,rgba(40,36,56,.75),rgba(40,36,56,.55))}
+.st-glass .sb .cookie{fill:rgba(255,255,255,.2);stroke:rgba(255,255,255,.5);stroke-width:1}
+.st-glass .sb.on .cookie{fill:var(--accent)}
+.st-glass .card:active,.st-glass .fc:active{transform:scale(1.04)}
+.st-glass #popm{box-shadow:inset 0 1.5px 1px var(--edge),0 10px 30px rgba(0,0,0,.25)}
+/* у стеклянных клавиш не анимируем background — только форму и размер */
+.st-glass .k,.st-matte .k{transition:border-radius .5s var(--spring),transform .4s var(--spring),color .25s}
+
+/* ================= размер «Мини» — всё компактнее ================= */
+body.mini{gap:4px;padding:3px 4px 4px}
+body.mini #top{height:30px;gap:6px}
+body.mini #top>.ib,body.mini #top>.sb{width:30px;height:30px}
+body.mini #top>.ib svg{width:17px;height:17px}
+body.mini .sb .cookie{width:30px;height:30px}
+body.mini .sb .gear{width:15px;height:15px}
+body.mini #sugg,body.mini .chip{height:28px;font-size:13px}
+body.mini #keys{gap:4px}
+body.mini .row{gap:4px}
+body.mini .k{border-radius:8px}
+body.mini .fn{font-size:12px}
+body.mini .k svg{width:18px;height:18px}
+body.mini .space{font-size:11px}
+body.mini #pv{height:46px;font-size:24px}
+
+/* ================= след пальца при свайпе ================= */
+#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:12}
 </style>
 </head>
 <body>
-<div id="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div id="bg"></div>
 <div id="pv"></div>
 
 <div id="top">
@@ -486,10 +495,16 @@ function render() {
          : key('sym', '?123', 'fn w15');
     }
     if (i === 1 && pad) h += '<div class="half"></div>';
-    for (const c of r) {
+    [...r].forEach((c, ci) => {
       const alt = ALT[c];
-      h += key(c, esc(c) + (alt ? `<i>${esc(alt)}</i>` : ''), 'ch', alt ? `data-alt="${esc(alt)}"` : '');
-    }
+      // верхний ряд букв: долгое нажатие = цифра (без подписи на клавише — дизайн чище)
+      const dig = layer === 'abc' && i === 0 && ci < 10 ? String((ci + 1) % 10) : '';
+      let extra = '';
+      if (alt && dig) extra = `data-pop="list" data-popc="${esc(alt + dig)}"`;   // е: ё или 5
+      else if (dig) extra = `data-alt="${dig}"`;
+      else if (alt) extra = `data-alt="${esc(alt)}"`;
+      h += key(c, esc(c) + (alt ? `<i>${esc(alt)}</i>` : ''), 'ch', extra);
+    });
     if (i === 1 && pad) h += '<div class="half"></div>';
     if (i === 2) h += key('bksp', ICON.bksp, 'fn w15');
     h += '</div>';
@@ -504,6 +519,7 @@ function render() {
      + key('enter', ENTER[enterKind] || ENTER.enter, 'enter w15')
      + '</div>';
   keysEl.innerHTML = h;
+  requestAnimationFrame(frostPos);
   // смена раскладки/языка — ряды "въезжают" на пружине
   const sig = layer + lang;
   if (sig !== lastSig) {
@@ -540,7 +556,7 @@ function applyCase() {
 const topEl = $('top');
 const tr = { on: false, buf: '', to: 'en', id: 0, out: '', outFor: null, status: '', t: 0, req: {}, wantCommit: false };
 const OUT = {
-  type(t) { lastCorr = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
+  type(t) { lastCorr = null; if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
   backspace() { if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
   enter() { lastCorr = null; if (tr.on) trCommit(); else A.enter(); },
   replace(len, text) {
@@ -567,9 +583,16 @@ const SLANG = {
   en: 'ok okay lol omg btw idk tbh imo lmao brb ty np pls plz thx ya yea yeah nah gonna wanna gotta bruh fr ngl rn tho cuz ur u gg wyd hbu ikr smh',
   ru: 'ок окей спс пж пжлст хз кст мб крч кароч норм оч прив пон чел щас лол кек имхо лс тг тгк гс дз инст тикток мем рил кринж вайб изи го ладн нзч сс збс плз ясн',
 };
+const EXTRA = {
+  en: 'app apps tiktok instagram youtube emoji emojis screenshot selfie wifi online offline website smartphone laptop google iphone android',
+  ru: 'клавиатура клавиатуру клавиатуры клавиатурой приложение приложения приложении смартфон смартфона ноутбук ноутбука '
+    + 'телеграм телеграме тикток тиктоке ютуб ютубе инстаграм инсте видос видосы скрин скрины скриншот скриншоты чат чате '
+    + 'сторис рилс лайк лайки подписка подписчики подписчиков канал канале смайлик смайлики стикер стикеры гугл айфон андроид '
+    + 'вайфай интернет интернете онлайн браузер аккаунт аккаунта ссылка ссылку ссылки',
+};
 function dict(l) {
   if (DIC[l]) return DIC[l];
-  const words = ((l === 'en' ? EN_SHORT + ' ' : '') + DICT[l]).split(' ');
+  const words = ((l === 'en' ? EN_SHORT + ' ' : '') + DICT[l] + ' ' + EXTRA[l]).split(' ');
   const rank = new Map();
   words.forEach((w, i) => { if (!rank.has(w)) rank.set(w, i); });
   const safe = new Set(SLANG[l].split(' '));
@@ -646,6 +669,13 @@ function onWord(w) { if (!tr.on) setWord(w); }
 function setWord(w) {
   if (w.toLowerCase() !== noFix) noFix = '';
   curWord = w;
+  if (swipeAlt && w === swipeAlt.word) {          // только что ввели свайпом — показываем другие варианты
+    sugList = [swipeAlt.alts[0], w, swipeAlt.alts[1]].filter(Boolean);
+    fixTarget = null; renderSug();
+    const m = $('sugg').querySelector(`[data-s="${CSS.escape(w)}"]`); if (m) m.classList.add('fix');
+    return;
+  }
+  if (swipeAlt && w !== swipeAlt.word) swipeAlt = null;
   if (!cfg.sugg || !sugOn || !w || panel) { sugList = []; fixTarget = null; }
   else {
     const r = computeSug(w);
@@ -655,6 +685,7 @@ function setWord(w) {
   renderSug();
 }
 function renderSug() {
+  requestAnimationFrame(frostPos);
   const box = $('sugg');
   box.innerHTML = sugList.map(x =>
     `<div class="${x === fixTarget ? 'fix' : ''}" data-s="${esc(x)}">${esc(x)}</div>`).join('');
@@ -666,6 +697,12 @@ $('sugg').addEventListener('click', e => {
   if (!c) return;
   A.haptic();
   lastCorr = null;
+  if (swipeAlt) {                                  // заменить слово, введённое свайпом
+    const old = swipeAlt.word, nw = c.dataset.s;
+    swipeAlt.alts = swipeAlt.alts.map(a => a === nw ? old : a); swipeAlt.word = nw;
+    OUT.replace(old.length, nw);
+    return;
+  }
   OUT.replace(curWord.length, c.dataset.s + ' ');
   if (tr.on) setWord('');
 });
@@ -703,6 +740,7 @@ $('trClose').innerHTML = ICON.close;
 try { const t = store('trTo'); if (t) tr.to = t; } catch (e) {}
 
 function openTr(on) {
+  requestAnimationFrame(frostPos);
   tr.on = on;
   if (on) {
     tr.buf = ''; tr.out = ''; tr.outFor = null; tr.status = '';
@@ -792,10 +830,12 @@ $('trLangs').addEventListener('click', e => {
 // =====================================================================
 // размер клавиш
 // =====================================================================
-const SIZES = { s: { h: 256, fs: 0.92, name: 'Маленькие' }, m: { h: 292, fs: 1, name: 'Обычные' }, l: { h: 336, fs: 1.1, name: 'Большие' } };
+const SIZES = { xs: { h: 188, fs: 0.8, name: 'Мини' }, s: { h: 252, fs: 0.92, name: 'Малые' },
+  m: { h: 292, fs: 1, name: 'Обычные' }, l: { h: 336, fs: 1.1, name: 'Большие' } };
 function applySize() {
   const z = SIZES[cfg.size] || SIZES.m;
   document.documentElement.style.setProperty('--fs', z.fs);
+  document.body.classList.toggle('mini', cfg.size === 'xs');
   if (A.setHeight) A.setHeight(z.h + (tr.on ? 96 : 0), !tr.on);
 }
 
@@ -809,7 +849,9 @@ keysEl.addEventListener('pointerdown', e => {
   el.classList.add('down');
   if (el.classList.contains('ch')) showPreview(el);
   A.haptic();
-  const s = { el, k: el.dataset.k, t: 0, r: 0, done: false, at: performance.now() };
+  // новый палец — сначала допечатываем букву, которую держит предыдущий палец
+  for (const o of active.values()) if (o.pending) { o.pending = false; press(o.k); }
+  const s = { el, k: el.dataset.k, t: 0, r: 0, done: false, at: performance.now(), x0: e.clientX, y0: e.clientY };
   active.set(e.pointerId, s);
 
   if (s.k === 'bksp') {
@@ -823,10 +865,12 @@ keysEl.addEventListener('pointerdown', e => {
       s.done = true;
       A.haptic();
       el.classList.add('pop');
-      if (el.dataset.alt && pvKey === el) pv.textContent = shift ? el.dataset.alt.toUpperCase() : el.dataset.alt;
+      if (el.dataset.alt && pvKey === el) pv.textContent = shift && layer === 'abc' ? el.dataset.alt.toUpperCase() : el.dataset.alt;
       if (el.dataset.alt) typeChar(el.dataset.alt);
       else if (el.dataset.long === 'ime') A.switchIme();
     }, 400);
+  } else if (el.classList.contains('ch')) {
+    s.pending = true;            // буква/знак: печатаем при отпускании
   } else {
     press(s.k);
   }
@@ -849,6 +893,7 @@ function showPreview(el) {
   pv.style.width = w + 'px';
   pv.style.left = Math.min(Math.max(2, r.left + r.width / 2 - w / 2), innerWidth - w - 2) + 'px';
   pv.style.top = Math.max(0, r.top - 64) + 'px';
+  frostFixed(pv, parseFloat(pv.style.left), parseFloat(pv.style.top));
   clearTimeout(pvT);
   pv.classList.remove('show'); void pv.offsetWidth; pv.classList.add('show');
   pvKey = el;
@@ -874,6 +919,7 @@ function nearestKey(x, y, row) {
 // клавиатура спряталась посреди нажатия — гасим всё (иначе ⌫ стирает бесконечно)
 function releaseAll() {
   closePop();
+  for (const s of active.values()) if (s.swipe) endSwipe(s, false);
   pv.classList.remove('show'); pvKey = null;
   if (typeof stopEmoBksp === 'function') stopEmoBksp();
   for (const s of active.values()) { clearTimeout(s.t); clearInterval(s.r); s.el.classList.remove('down', 'pop'); }
@@ -888,7 +934,9 @@ function release(e) {
   active.delete(e.pointerId);
   clearTimeout(s.t);
   clearInterval(s.r);
-  if (s.pop) { const c = popEl.querySelector('.on'); closePop(); if (c && e.type === 'pointerup') OUT.type(c.dataset.c); }
+  if (s.swipe) { endSwipe(s, e.type === 'pointerup'); }
+  else if (s.pending) { s.pending = false; if (e.type === 'pointerup') press(s.k); }
+  else if (s.pop) { const c = popEl.querySelector('.on'); closePop(); if (c && e.type === 'pointerup') typeChar(c.dataset.c); }
   else if ((s.el.dataset.alt || s.el.dataset.long || s.el.dataset.pop) && !s.done && e.type === 'pointerup') press(s.k);
   const el = s.el, dt = performance.now() - s.at;
   setTimeout(() => el.classList.remove('down', 'pop'), Math.max(0, 90 - dt));
@@ -910,7 +958,8 @@ function openPop(el, s) {
   s.pop = true;
   A.haptic();
   pv.classList.remove('show'); pvKey = null;
-  popEl.innerHTML = POPS[el.dataset.pop].map(row =>
+  const rows = el.dataset.pop === 'list' ? [[...el.dataset.popc]] : POPS[el.dataset.pop];
+  popEl.innerHTML = rows.map(row =>
     '<div class="pr">' + row.map(c => `<div data-c="${esc(c)}">${esc(c)}</div>`).join('') + '</div>').join('');
   popEl.querySelector('[data-c]').classList.add('on');
   popEl.classList.add('show');
@@ -918,6 +967,7 @@ function openPop(el, s) {
   popEl.style.left = Math.min(Math.max(4, r.right - w), innerWidth - w - 4) + 'px';
   popEl.style.top = Math.max(2, r.top - h - 6) + 'px';
   popEl.style.transformOrigin = `${r.left + r.width / 2 - parseFloat(popEl.style.left)}px 100%`;
+  frostFixed(popEl, parseFloat(popEl.style.left), parseFloat(popEl.style.top));
 }
 function closePop() { popEl.classList.remove('show'); }
 // ведём палец — подсвечиваем ближайший знак
@@ -934,6 +984,143 @@ window.addEventListener('pointermove', e => {
   const cur = popEl.querySelector('.on');
   if (best && best !== cur) { cur && cur.classList.remove('on'); best.classList.add('on'); A.haptic(); }
 });
+// =====================================================================
+// СВАЙП-НАБОР: ведёшь пальцем по буквам — получается слово
+// =====================================================================
+const trail = document.createElement('canvas');
+trail.id = 'trail';
+document.body.appendChild(trail);
+const tctx = trail.getContext('2d');
+let trailPts = [], trailRAF = 0, swipeAlt = null;
+
+window.addEventListener('pointermove', e => {
+  const s = active.get(e.pointerId);
+  if (!s) return;
+  if (!s.swipe) {
+    if (!cfg.swipe || layer !== 'abc' || s.done || !/^\p{L}$/u.test(s.k) || active.size > 1) return;
+    const w = s.el.offsetWidth;
+    if (Math.hypot(e.clientX - s.x0, e.clientY - s.y0) < w * 0.55) return;
+    // начался свайп: букву с первой клавиши не печатаем, долгое нажатие отменяем
+    s.swipe = [[s.x0, s.y0]]; s.pending = false; s.done = true;
+    clearTimeout(s.t);
+    s.el.classList.remove('down', 'pop');
+    pv.classList.remove('show'); pvKey = null;
+    startTrail();
+  }
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  for (const c of (evs.length ? evs : [e])) { s.swipe.push([c.clientX, c.clientY]); trailPts.push([c.clientX, c.clientY, performance.now()]); }
+});
+
+function startTrail() {
+  trail.width = innerWidth * devicePixelRatio; trail.height = innerHeight * devicePixelRatio;
+  trailPts = [];
+  cancelAnimationFrame(trailRAF);
+  const col = cssVar('--accent');
+  const draw = () => {
+    const now = performance.now(), d = devicePixelRatio;
+    trailPts = trailPts.filter(p => now - p[2] < 260);
+    tctx.clearRect(0, 0, trail.width, trail.height);
+    tctx.lineCap = tctx.lineJoin = 'round'; tctx.strokeStyle = col;
+    for (let i = 1; i < trailPts.length; i++) {
+      const a = 1 - (now - trailPts[i][2]) / 260;
+      tctx.globalAlpha = Math.max(0, a) * .85; tctx.lineWidth = (2 + 6 * a) * d;
+      tctx.beginPath(); tctx.moveTo(trailPts[i - 1][0] * d, trailPts[i - 1][1] * d); tctx.lineTo(trailPts[i][0] * d, trailPts[i][1] * d); tctx.stroke();
+    }
+    if (trailPts.length || active.size) trailRAF = requestAnimationFrame(draw);
+    else tctx.clearRect(0, 0, trail.width, trail.height);
+  };
+  trailRAF = requestAnimationFrame(draw);
+}
+
+// --- распознавание: сравниваем линию пальца с "идеальной" линией каждого слова ---
+function resample(pts, n) {
+  const out = [pts[0]];
+  let total = 0;
+  for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  if (total === 0) return Array(n).fill(pts[0]);
+  const step = total / (n - 1);
+  let acc = 0, prev = pts[0];
+  for (let i = 1; i < pts.length && out.length < n; i++) {
+    let cur = pts[i], d = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+    while (acc + d >= step && out.length < n) {
+      const t = (step - acc) / d;
+      prev = [prev[0] + (cur[0] - prev[0]) * t, prev[1] + (cur[1] - prev[1]) * t];
+      out.push(prev); d = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]); acc = 0;
+    }
+    acc += d; prev = cur;
+  }
+  while (out.length < n) out.push(pts[pts.length - 1]);
+  return out;
+}
+const SW = { shape: 1, order: 0.5, len: 0.1, freq: 0.14 };   // веса распознавания свайпа
+function decodeSwipe(raw) {
+  const C = {};
+  let kw = 30;
+  for (const k of keysEl.querySelectorAll('.k.ch')) {
+    if (!/^\p{L}$/u.test(k.dataset.k)) continue;
+    const r = k.getBoundingClientRect();
+    C[k.dataset.k] = [r.left + r.width / 2, r.top + r.height / 2]; kw = r.width;
+  }
+  const N = 40, P = resample(raw, N), D = dict(lang);
+  const plen = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return L; };
+  const Lu = plen(resample(raw, 16));   // длина по сглаженной линии (дрожание пальца не считаем)
+  const R = kw * 1.25;
+  // для каждой буквы: насколько близко к ней прошёл палец
+  const near = {};
+  for (const c in C) { let m = Infinity; for (const p of P) m = Math.min(m, Math.hypot(p[0] - C[c][0], p[1] - C[c][1])); near[c] = m; }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const S = new Set(Object.keys(C).filter(c => dist(P[0], C[c]) < R));
+  const E = new Set(Object.keys(C).filter(c => dist(P[N - 1], C[c]) < R));
+  const res = [];
+  const words = D.words, lim = words.length;
+  for (let i = 0; i < lim; i++) {
+    const w = words[i];
+    if (w.length < 2 || !S.has(w[0]) || !E.has(w[w.length - 1]) || D.bad.has(w)) continue;
+    let ok = true;
+    for (const c of w) if (!(c in C) || near[c] > R) { ok = false; break; }
+    if (!ok) continue;
+    // идеальная линия: от буквы к букве (двойные буквы — одна точка)
+    const ideal = [];
+    for (const c of w) { const p = C[c]; const l = ideal[ideal.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) ideal.push(p); }
+    const Q = ideal.length > 1 ? resample(ideal, N) : Array(N).fill(ideal[0]);
+    let shape = 0;
+    for (let j = 0; j < N; j++) shape += dist(P[j], Q[j]);
+    shape /= N * kw;
+    // порядок букв: каждая следующая буква — дальше по линии пальца
+    // (берём ПЕРВОЕ подходящее место по ходу пальца, а не самое близкое вообще — иначе
+    //  повторная буква, например вторая "e" в people, цепляется за конец линии)
+    let idx = 0, order = 0;
+    for (const c of w) {
+      let mn = Infinity;
+      for (let j = idx; j < N; j++) mn = Math.min(mn, dist(P[j], C[c]));
+      let bj = idx, bd = mn;
+      for (let j = idx; j < N; j++) { const d = dist(P[j], C[c]); if (d <= mn + kw * 0.35) { bj = j; bd = d; break; } }
+      order += bd; idx = bj;
+    }
+    order /= w.length * kw;
+    const lenPen = Math.abs(Lu - (ideal.length > 1 ? plen(resample(ideal, 16)) : 0)) / kw;   // длинная линия — длинное слово
+    res.push([w, SW.shape * shape + SW.order * order + SW.len * lenPen + SW.freq * Math.log(i + 20)]);
+  }
+  res.sort((a, b) => a[1] - b[1]);
+  return res.slice(0, 4).map(r => r[0]);
+}
+function endSwipe(s, commit) {
+  const pts = s.swipe;
+  s.swipe = null;
+  if (!commit || pts.length < 3) return;
+  const cands = decodeSwipe(pts);
+  if (!cands.length) return;
+  const caseIt = w => shift === 2 ? w.toUpperCase() : shift === 1 ? w[0].toUpperCase() + w.slice(1) : w;
+  const list = cands.map(caseIt);
+  const word = list[0];
+  // пробел перед словом, если курсор стоит сразу после другого слова
+  const pre = curWord || swipeAlt ? ' ' : '';
+  lastCorr = null;
+  OUT.type(pre + word);
+  if (shift === 1) { shift = 0; applyCase(); }
+  swipeAlt = { word, alts: list.slice(1, 3) };
+  setWord(word);
+}
 window.addEventListener('pointerup', release);
 window.addEventListener('pointercancel', release);
 
@@ -994,6 +1181,7 @@ function updateChip() {
 
 // panel: false | 'clip' | 'set'
 function openPanel(name) {
+  requestAnimationFrame(frostPos);
   if (name && tr.on) openTr(false);
   panel = name || false;
   if (panel) { sugList = []; renderSug(); }
@@ -1117,7 +1305,7 @@ const FONTS = [
   { id: 'caveat', name: 'Caveat', css: 'Caveat,cursive' },
 ];
 
-let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true };
+let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true };
 try { Object.assign(cfg, JSON.parse(store('cfg') || '{}')); } catch (e) {}
 let sys = null;   // цвета системы (из обоев), приходят из Kotlin
 
@@ -1150,6 +1338,7 @@ function applyTheme() {
   document.body.classList.toggle('dark', isDark());
   for (const st of STYLES) document.body.classList.toggle('st-' + st.id, cfg.style === st.id);
   if (A.setNavColor) A.setNavColor(toHex(t.bg));
+  if (typeof makeFrost === 'function') makeFrost();
 }
 function saveCfg() { store('cfg', JSON.stringify(cfg)); applyTheme(); renderSettings(); }
 
@@ -1173,6 +1362,7 @@ function renderSettings() {
     `<div class="${cfg.size === id ? 'sel' : ''}" data-sz="${id}">${z.name}</div>`).join('');
   $('t9').innerHTML =
     `<div class="tgr" data-tg="sugg"><div>Подсказки слов<small>полоска над клавиатурой</small></div><div class="tg ${cfg.sugg ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="swipe"><div>Свайп-набор<small>веди пальцем по буквам</small></div><div class="tg ${cfg.swipe ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="autofix"><div>Автозамена<small>исправляет опечатки по пробелу</small></div><div class="tg ${cfg.autofix ? 'on' : ''}"></div></div>`;
   $('modeSeg').innerHTML = MODES.map(([id, n]) =>
     `<div class="${cfg.mode === id ? 'sel' : ''}" data-m="${id}">${n}</div>`).join('');
@@ -1209,10 +1399,81 @@ function loadBg() {
   bgVer = v;
   const url = A.getBg();
   hasBg = !!url;
-  $('bg').style.backgroundImage = url ? `url("${url}")` : '';
+  bgUrl = url;
   document.body.classList.toggle('hasbg', hasBg);
   if (panel === 'set') renderSettings();
+  if (url) {
+    const im = new Image();
+    im.onload = () => { if (bgUrl === url) { frostImg = im; makeFrost(true); } };
+    im.src = url;
+  } else { frostImg = null; }
+  makeFrost(true);
 }
+
+// =====================================================================
+// Матовое стекло без тормозов: фон размываем ОДИН раз в картинку,
+// а каждая стеклянная деталь показывает свой кусочек (смещение --bx/--by)
+// =====================================================================
+let bgUrl = '', frostImg = null, frostSig = '';
+const FROST_SEL = '.k, #top>.ib, #chip, #sugg>.fix, .trbox, .trsrc, .trx, .trl>div';
+function cssVar(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+function paintBase(ctx, W, H, overlay) {
+  ctx.fillStyle = cssVar('--bg'); ctx.fillRect(0, 0, W, H);
+  if (frostImg) {   // фото "cover", как в CSS
+    const k = Math.max(W / frostImg.width, H / frostImg.height), w = frostImg.width * k, h = frostImg.height * k;
+    ctx.drawImage(frostImg, (W - w) / 2, (H - h) / 2, w, h);
+    if (overlay) { ctx.globalAlpha = overlay; ctx.fillStyle = cssVar('--bg'); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  } else {          // мягкие цветные пятна (раньше они "плавали" и грузили телефон — теперь стоят)
+    ctx.save(); ctx.filter = 'blur(34px)'; ctx.globalAlpha = .85;
+    for (const [x, y, rx, ry, c] of [[.12, .15, 140, 110, '--accent'], [.85, .45, 130, 120, '--press'], [.45, .95, 120, 100, '--fn']]) {
+      ctx.fillStyle = cssVar(c); ctx.beginPath(); ctx.ellipse(x * W, y * H, rx, ry, 0, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+function makeFrost(force) {
+  const on = cfg.style === 'glass' || cfg.style === 'matte';
+  const root = document.documentElement.style, bg = $('bg');
+  const W = Math.max(1, innerWidth), H = Math.max(1, innerHeight);
+  const sig = [cfg.style, cfg.color, isDark(), bgUrl.length, !!frostImg, W, H, cssVar('--bg'), cssVar('--accent')].join('|');
+  if (!force && sig === frostSig) { frostPos(); return; }
+  frostSig = sig;
+  if (!on) {
+    root.removeProperty('--frost');
+    bg.style.backgroundImage = bgUrl ? `url("${bgUrl}")` : '';
+    return;
+  }
+  const overlay = cfg.style === 'glass' ? .08 : .18;
+  const a = document.createElement('canvas'); a.width = W; a.height = H;
+  paintBase(a.getContext('2d'), W, H, 0);
+  bg.style.backgroundImage = bgUrl ? `url("${bgUrl}")` : `url("${a.toDataURL('image/jpeg', .88)}")`;
+  const src = document.createElement('canvas'); src.width = W; src.height = H;
+  paintBase(src.getContext('2d'), W, H, overlay);
+  const b = document.createElement('canvas'); b.width = W; b.height = H;
+  const y = b.getContext('2d');
+  y.fillStyle = cssVar('--bg'); y.fillRect(0, 0, W, H);
+  y.filter = cfg.style === 'glass' ? 'blur(10px) saturate(1.8) brightness(1.06)' : 'blur(22px) saturate(1.5)';
+  y.drawImage(src, 0, 0);
+  root.setProperty('--frost', `url("${b.toDataURL('image/jpeg', .82)}")`);
+  root.setProperty('--fw', W + 'px'); root.setProperty('--fh', H + 'px');
+  frostPos();
+}
+function pagePos(el) {   // без учёта анимаций (transform), поэтому кусочек фона не "плывёт"
+  let x = 0, y = 0;
+  for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+  return [x, y];
+}
+function frostPos() {
+  if (cfg.style !== 'glass' && cfg.style !== 'matte') return;
+  for (const el of document.querySelectorAll(FROST_SEL)) {
+    const [x, y] = pagePos(el);
+    el.classList.add('fz');
+    el.style.setProperty('--bx', -x + 'px'); el.style.setProperty('--by', -y + 'px');
+  }
+}
+function frostFixed(el, x, y) { el.classList.add('fz'); el.style.setProperty('--bx', -x + 'px'); el.style.setProperty('--by', -y + 'px'); }
+let frostRT = 0;
+window.addEventListener('resize', () => { clearTimeout(frostRT); frostRT = setTimeout(() => makeFrost(), 80); });
 
 // ---------- вызовы из Kotlin ----------
 function setTheme(t) { sys = t.light ? t : { light: t, dark: t, night: false }; applyTheme(); if (panel === 'set') renderSettings(); }

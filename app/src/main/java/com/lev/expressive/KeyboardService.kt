@@ -331,7 +331,7 @@ class KeyboardService : InputMethodService() {
         @JavascriptInterface
         fun setHeight(dp: Int, save: Boolean) {
             main.post {
-                val safe = dp.coerceIn(200, 480)
+                val safe = dp.coerceIn(170, 480)
                 if (save) prefs.edit().putInt("h", safe).apply()
                 val w = web ?: return@post
                 val lp = w.layoutParams ?: return@post
