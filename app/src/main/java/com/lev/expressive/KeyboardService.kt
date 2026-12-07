@@ -53,6 +53,7 @@ class KeyboardService : InputMethodService() {
         window.window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
     }
 
+    private val bkPending = java.util.concurrent.atomic.AtomicInteger(0)
     private var translator: Translator? = null
     private var trPair = ""
 
@@ -236,7 +237,11 @@ class KeyboardService : InputMethodService() {
 
         @JavascriptInterface
         fun backspace() {
+            // если приложение не успевает — не копим очередь стираний (иначе стирает и после отпускания)
+            if (bkPending.get() > 2) return
+            bkPending.incrementAndGet()
             main.post {
+                bkPending.decrementAndGet()
                 sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
                 main.postDelayed({ updateCaps() }, 60)
             }
@@ -312,6 +317,17 @@ class KeyboardService : InputMethodService() {
                 val lp = w.layoutParams ?: return@post
                 val px = heightPx(safe)
                 if (lp.height != px) { lp.height = px; w.layoutParams = lp }
+            }
+        }
+
+        // ---- курсор пробелом: двигаем стрелками (работает почти во всех приложениях) ----
+        @JavascriptInterface
+        fun moveCursor(dx: Int, dy: Int) {
+            main.post {
+                val h = if (dx > 0) KeyEvent.KEYCODE_DPAD_RIGHT else KeyEvent.KEYCODE_DPAD_LEFT
+                val v = if (dy > 0) KeyEvent.KEYCODE_DPAD_DOWN else KeyEvent.KEYCODE_DPAD_UP
+                repeat(minOf(Math.abs(dx), 40)) { sendDownUpKeyEvents(h) }
+                repeat(minOf(Math.abs(dy), 10)) { sendDownUpKeyEvents(v) }
             }
         }
 

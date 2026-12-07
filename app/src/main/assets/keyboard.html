@@ -366,12 +366,13 @@ body.mini #pv{height:46px;font-size:24px}
    - тени: только тонкие внутренние кромки, без больших мягких теней
    - блик сверху — часть фона, а не отдельный слой ::before
    ===================================================================== */
-.st-glass .k,.st-matte .k{will-change:transform;transition:transform .4s var(--spring)}
-.st-glass .k.down,.st-matte .k.down{border-radius:inherit}
-.st-glass .k.down{border-radius:15px}
-.st-glass .enter.down{border-radius:20px}
-.st-glass .space.down,.st-glass .shift.on.down{border-radius:999px}
-.st-matte .k.down{transform:scale(.92)}
+/* форма меняется мгновенно (1 перерисовка), плавность даёт пружина размера — так стекло не тормозит */
+.st-glass .k,.st-matte .k{transition:transform .4s var(--spring)}
+/* скругление "намертво" у нажатой клавиши: некоторые видеокарты (Mali/Adreno) теряют его во время анимации */
+.st-glass .k.down,.st-matte .k.down{isolation:isolate;-webkit-mask-image:-webkit-radial-gradient(white,black);mask-image:radial-gradient(white,black)}
+/* нажатие: клавиша превращается в "пилюлю" — как в Expressive */
+.st-glass .k.down{border-radius:24px}
+.st-matte .k.down{transform:scale(.92);border-radius:22px}
 .st-glass .k::before{display:none}
 .st-glass .fz{background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.28),transparent 55%),
   var(--tint),var(--frost,none) var(--bx,0) var(--by,0)/var(--fw,100%) var(--fh,100%) no-repeat}
@@ -395,6 +396,13 @@ body:not(.dark):not(.hasbg) #snow i{background:radial-gradient(circle,color-mix(
 /* ================= цифры над буквами (опция) ================= */
 .k i.dg{right:5px}
 .k i.al{right:auto;left:5px}
+
+/* ================= режим курсора: буквы гаснут, пробел — "тачпад" ================= */
+#keys.cursor .k{color:transparent}
+#keys.cursor .k>*{opacity:0}
+#keys.cursor .space{background:var(--accent);border-radius:999px;transform:scaleY(1.06)}
+#keys.cursor .space::after{content:"‹  ›";position:absolute;color:var(--onAccent);font-size:20px;font-weight:700;letter-spacing:6px}
+.st-glass #keys.cursor .space,.st-matte #keys.cursor .space{--tint:linear-gradient(var(--accent),var(--accent))}
 </style>
 </head>
 <body>
@@ -928,7 +936,7 @@ keysEl.addEventListener('pointerdown', e => {
 
   if (s.k === 'bksp') {
     smartBackspace();
-    s.t = setTimeout(() => { s.r = setInterval(() => OUT.backspace(), 50); }, 420);
+    bkRepeat(s);
   } else if (el.dataset.pop) {
     // зажатая точка: панелька со знаками препинания
     s.t = setTimeout(() => { s.done = true; openPop(el, s); }, 350);
@@ -941,6 +949,9 @@ keysEl.addEventListener('pointerdown', e => {
       if (el.dataset.alt) typeChar(el.dataset.alt);
       else if (el.dataset.long === 'ime') A.switchIme();
     }, 400);
+  } else if (s.k === 'space' && !tr.on) {
+    s.pending = true; s.space = true;       // зажал пробел — режим курсора
+    s.t = setTimeout(() => enterCursor(s, s.x0, s.y0), 380);
   } else if (el.classList.contains('ch')) {
     s.pending = true;            // буква/знак: печатаем при отпускании
   } else {
@@ -975,7 +986,20 @@ function showPreview(el) {
 function hidePreview(el) {
   if (el !== pvKey) return;
   clearTimeout(pvT);
-  pvT = setTimeout(() => { pv.classList.remove('show'); pvKey = null; }, 70);
+  pvT = setTimeout(() => {
+    // анимация появления не должна "держать" букву на экране после отпускания
+    for (const a of pv.getAnimations()) if (a.effect && a.effect.target === pv && a.playState === 'running' && !a.transitionProperty) a.cancel();
+    pv.classList.remove('show'); pvKey = null;
+  }, 30);
+}
+
+// зажатый ⌫: через 0.3 с начинает стирать, сначала помедленнее, потом быстрее
+function bkRepeat(s) {
+  s.n = 0;
+  s.t = setTimeout(function tick() {
+    OUT.backspace(); s.n++;
+    s.t = setTimeout(tick, s.n < 8 ? 70 : 38);
+  }, 300);
 }
 
 function nearestKey(x, y, row) {
@@ -993,6 +1017,7 @@ function nearestKey(x, y, row) {
 // клавиатура спряталась посреди нажатия — гасим всё (иначе ⌫ стирает бесконечно)
 function releaseAll() {
   closePop();
+  exitCursor();
   for (const s of active.values()) if (s.swipe) endSwipe(s, false);
   pv.classList.remove('show'); pvKey = null;
   if (typeof stopEmoBksp === 'function') stopEmoBksp();
@@ -1008,7 +1033,8 @@ function release(e) {
   active.delete(e.pointerId);
   clearTimeout(s.t);
   clearInterval(s.r);
-  if (s.swipe) { endSwipe(s, e.type === 'pointerup'); }
+  if (s.cur) { exitCursor(); }
+  else if (s.swipe) { endSwipe(s, e.type === 'pointerup'); }
   else if (s.pending) { s.pending = false; if (e.type === 'pointerup') press(s.k); }
   else if (s.pop) { const c = popEl.querySelector('.on'); closePop(); if (c && e.type === 'pointerup') typeChar(c.dataset.c); }
   else if ((s.el.dataset.alt || s.el.dataset.long || s.el.dataset.pop) && !s.done && e.type === 'pointerup') press(s.k);
@@ -1058,6 +1084,34 @@ window.addEventListener('pointermove', e => {
   const cur = popEl.querySelector('.on');
   if (best && best !== cur) { cur && cur.classList.remove('on'); best.classList.add('on'); A.haptic(); }
 });
+// =====================================================================
+// КУРСОР ПРОБЕЛОМ (как на iPhone): зажми пробел или веди по нему пальцем
+// =====================================================================
+const CUR_X = 10, CUR_Y = 30;            // сколько пикселей пальцем = 1 символ / 1 строка
+function enterCursor(s, x, y) {
+  if (s.cur) return;
+  s.cur = true; s.pending = false; clearTimeout(s.t);
+  s.cx = x; s.cy = y;
+  keysEl.classList.add('cursor');
+  pv.classList.remove('show'); pvKey = null;
+  A.haptic();
+}
+function exitCursor() { keysEl.classList.remove('cursor'); }
+window.addEventListener('pointermove', e => {
+  const s = active.get(e.pointerId);
+  if (!s || !s.space) return;
+  if (!s.cur) {
+    if (Math.abs(e.clientX - s.x0) < 14) return;      // повёл по пробелу — тоже курсор
+    enterCursor(s, e.clientX, e.clientY);
+    return;
+  }
+  const dx = Math.trunc((e.clientX - s.cx) / CUR_X), dy = Math.trunc((e.clientY - s.cy) / CUR_Y);
+  if (!dx && !dy) return;
+  s.cx += dx * CUR_X; s.cy += dy * CUR_Y;
+  if (A.moveCursor) A.moveCursor(dx, dy);
+  A.haptic();
+});
+
 // =====================================================================
 // СВАЙП-НАБОР: ведёшь пальцем по буквам — получается слово
 // =====================================================================
@@ -1334,7 +1388,7 @@ emoBar.addEventListener('pointerdown', e => {
   e.preventDefault();
   A.haptic(); smartBackspace();
   stopEmoBksp();
-  eb.t = setTimeout(() => { eb.r = setInterval(() => OUT.backspace(), 50); }, 420);
+  bkRepeat(eb);
 });
 ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, stopEmoBksp));
 chip.addEventListener('click', () => { A.haptic(); A.pasteClip(0); chipDismissedAt = Date.now(); updateChip(); });
