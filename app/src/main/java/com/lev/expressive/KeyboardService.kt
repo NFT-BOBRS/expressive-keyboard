@@ -15,6 +15,7 @@ import android.util.Base64
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.JavascriptInterface
@@ -48,6 +49,8 @@ class KeyboardService : InputMethodService() {
         clipboard = getSystemService(ClipboardManager::class.java)
         loadClips()
         clipboard.addPrimaryClipChangedListener(clipListener)
+        // клавиатура рисуется видеокартой (на некоторых прошивках, например MIUI, это не всегда включено само)
+        window.window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
     }
 
     private var translator: Translator? = null
@@ -70,6 +73,9 @@ class KeyboardService : InputMethodService() {
         w.setBackgroundColor(Color.TRANSPARENT)
         w.isVerticalScrollBarEnabled = false
         w.overScrollMode = View.OVER_SCROLL_NEVER
+        // клавиатура важнее фоновых вкладок: система не "притормаживает" её процесс отрисовки
+        w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
+        w.settings.offscreenPreRaster = true
         w.addJavascriptInterface(Bridge(), "Android")
         w.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {

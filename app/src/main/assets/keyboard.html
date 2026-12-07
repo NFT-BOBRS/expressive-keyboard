@@ -34,7 +34,7 @@ svg{width:22px;height:22px;display:block}
 .hidden{display:none!important}
 
 /* верхняя полоска */
-#top{height:40px;flex:none;display:flex;align-items:center;gap:8px;touch-action:none}
+#top{position:relative;height:40px;flex:none;display:flex;align-items:center;gap:8px;touch-action:none}
 .ib{
   width:40px;height:40px;flex:none;border-radius:50%;
   background:var(--fn);color:var(--fnText);display:grid;place-items:center;
@@ -69,11 +69,11 @@ svg{width:22px;height:22px;display:block}
   flex:1 1 0;min-width:0;position:relative;
   display:flex;align-items:center;justify-content:center;
   border-radius:10px;background:var(--key);color:var(--keyText);font-size:calc(23px * var(--fs, 1));
-  transition:border-radius .5s var(--spring),transform .4s var(--spring),background-color .25s,color .25s;
+  transition:border-radius .5s var(--spring),transform .4s var(--spring);
 }
 .k.down{
   border-radius:24px;transform:scale(.88);background:var(--press);
-  transition-duration:.1s,.1s,.06s,.06s;
+  transition-duration:.1s,.1s;
 }
 .k i{position:absolute;top:3px;right:5px;font-size:11px;font-style:normal;opacity:.5}
 .k.pop{background:var(--accent);color:var(--onAccent)}
@@ -166,12 +166,12 @@ body.hasbg.st-matte #bg::after{opacity:.18}
 body.hasbg.st-glass #bg::after{opacity:.08}
 
 /* ================= превью буквы над пальцем ================= */
-#pv{position:fixed;z-index:10;pointer-events:none;display:grid;place-items:center;
+#pv{position:fixed;z-index:10;pointer-events:none;display:grid;place-items:center;border-radius:24px !important;
   height:58px;border-radius:20px;font-size:30px;font-weight:500;
   background:var(--accent);color:var(--onAccent);box-shadow:0 8px 24px rgba(0,0,0,.18);
   opacity:0;transform:translateY(14px) scale(.4);transform-origin:50% 100%;
-  transition:opacity .12s,transform .45s var(--spring),border-radius .45s var(--spring)}
-#pv.show{opacity:1;transform:none;border-radius:24px}
+  transition:opacity .12s,transform .45s var(--spring);will-change:transform,opacity}
+#pv.show{opacity:1;transform:none}
 
 /* ================= анимации M3 Expressive ================= */
 #keys.cascade .row{animation:rowIn .5s var(--spring) backwards}
@@ -221,10 +221,10 @@ body.hasbg.st-glass #bg::after{opacity:.08}
 .bgb svg{width:18px;height:18px}
 
 /* ================= Т9: полоска подсказок ================= */
-#top>.ib,#top>.sb{transition:width .45s var(--spring),margin .45s var(--spring),opacity .2s,transform .45s var(--spring),
+#top>.ib,#top>.sb{transition:opacity .2s,transform .45s var(--spring),
   border-radius .45s var(--spring),background .2s,color .2s}
-#top.typing>.ib,#top.typing>.sb{width:0;margin-right:-8px;opacity:0;transform:scale(.4);pointer-events:none}
-#sugg{flex:1;min-width:0;height:38px;display:none;gap:4px}
+#top.typing>.ib,#top.typing>.sb{opacity:0;transform:scale(.4);pointer-events:none}
+#sugg{position:absolute;inset:1px 0;display:none;gap:4px}
 #top.typing #sugg{display:flex}
 #sugg div{flex:1;min-width:0;display:grid;place-items:center;border-radius:19px;font-size:15px;padding:0 6px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:pop .45s var(--spring) backwards;
@@ -356,6 +356,43 @@ body.mini #pv{height:46px;font-size:24px}
 
 /* ================= след пальца при свайпе ================= */
 #trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:12}
+
+/* =====================================================================
+   БЫСТРОЕ СТЕКЛО (для Xiaomi/Redmi и других телефонов попроще)
+   - нажатие = только transform (его делает видеокарта, без перерисовки)
+   - у каждой клавиши свой слой (will-change), её картинка рисуется 1 раз
+   - тени: только тонкие внутренние кромки, без больших мягких теней
+   - блик сверху — часть фона, а не отдельный слой ::before
+   ===================================================================== */
+.st-glass .k,.st-matte .k{will-change:transform;transition:transform .4s var(--spring);contain:layout paint}
+.st-glass .k.down,.st-matte .k.down{border-radius:inherit}
+.st-glass .k.down{border-radius:15px}
+.st-glass .enter.down{border-radius:20px}
+.st-glass .space.down,.st-glass .shift.on.down{border-radius:999px}
+.st-matte .k.down{transform:scale(.92)}
+.st-glass .k::before{display:none}
+.st-glass .fz{background:radial-gradient(120% 70% at 30% 0%,rgba(255,255,255,.28),transparent 55%),
+  var(--tint),var(--frost,none) var(--bx,0) var(--by,0)/var(--fw,100%) var(--fh,100%) no-repeat}
+.st-glass :where(.k,.ib,.chip,.card,.seg div,.fc,#emoBar,.tb,.eb,.bgb,.stc,.tgr,.trbox,.trl div,.trsrc,.trx,#popm,#pv,#sugg .fix){
+  box-shadow:inset 0 1.5px 0 var(--edge),inset 0 0 0 1px rgba(255,255,255,.16);text-shadow:none}
+.st-matte :where(.k,.ib,.chip,.card,.seg div,.fc,#emoBar,.tb,.bgb,.stc,.tgr,.trbox,.trl div,.trsrc,.trx,#popm,#pv){
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 30%,transparent)}
+.st-glass #popm,.st-matte #popm{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 6px 18px rgba(0,0,0,.22)}
+
+/* ================= снег ================= */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+#snow i{position:absolute;top:-8px;border-radius:50%;will-change:transform;
+  background:radial-gradient(circle,#fff 0 45%,rgba(255,255,255,0) 72%);
+  animation:snowfall linear infinite}
+body:not(.dark):not(.hasbg) #snow i{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 50%,#fff) 0 46%,rgba(255,255,255,0) 72%);}
+@keyframes snowfall{
+  0%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(var(--dx),55vh,0)}
+  100%{transform:translate3d(calc(var(--dx) * -0.5),calc(100vh + 16px),0)}}
+
+/* ================= цифры над буквами (опция) ================= */
+.k i.dg{right:5px}
+.k i.al{right:auto;left:5px}
 </style>
 </head>
 <body>
@@ -391,6 +428,7 @@ body.mini #pv{height:46px;font-size:24px}
   <div class="sec">Тема</div><div class="seg" id="modeSeg"></div>
   <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div>
   <div class="sec">Т9</div><div id="t9"></div>
+  <div class="sec">Клавиши и эффекты</div><div id="fx"></div>
   <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div>
 </div>
 
@@ -415,6 +453,7 @@ body.mini #pv{height:46px;font-size:24px}
     pts.push(i === 60 ? 1 : +x.toFixed(4));
   }
   document.documentElement.style.setProperty('--spring', `linear(${pts.join(',')})`);
+  window.SPRING = `linear(${pts.join(',')})`;
 })();
 
 // ---------- связь с Android (а в браузере — заглушка для превью) ----------
@@ -503,7 +542,9 @@ function render() {
       if (alt && dig) extra = `data-pop="list" data-popc="${esc(alt + dig)}"`;   // е: ё или 5
       else if (dig) extra = `data-alt="${dig}"`;
       else if (alt) extra = `data-alt="${esc(alt)}"`;
-      h += key(c, esc(c) + (alt ? `<i>${esc(alt)}</i>` : ''), 'ch', extra);
+      const hint = (dig && cfg.digits ? `<i class="dg">${dig}</i>` : '')
+        + (alt ? `<i class="${dig && cfg.digits ? 'al' : ''}">${esc(alt)}</i>` : '');
+      h += key(c, esc(c) + hint, 'ch', extra);
     });
     if (i === 1 && pad) h += '<div class="half"></div>';
     if (i === 2) h += key('bksp', ICON.bksp, 'fn w15');
@@ -519,7 +560,7 @@ function render() {
      + key('enter', ENTER[enterKind] || ENTER.enter, 'enter w15')
      + '</div>';
   keysEl.innerHTML = h;
-  requestAnimationFrame(frostPos);
+  frostSoon();
   // смена раскладки/языка — ряды "въезжают" на пружине
   const sig = layer + lang;
   if (sig !== lastSig) {
@@ -671,8 +712,7 @@ function setWord(w) {
   curWord = w;
   if (swipeAlt && w === swipeAlt.word) {          // только что ввели свайпом — показываем другие варианты
     sugList = [swipeAlt.alts[0], w, swipeAlt.alts[1]].filter(Boolean);
-    fixTarget = null; renderSug();
-    const m = $('sugg').querySelector(`[data-s="${CSS.escape(w)}"]`); if (m) m.classList.add('fix');
+    fixTarget = w; renderSug();     // выделено само слово; пробел его не меняет (fixTarget === curWord)
     return;
   }
   if (swipeAlt && w !== swipeAlt.word) swipeAlt = null;
@@ -684,8 +724,15 @@ function setWord(w) {
   }
   renderSug();
 }
+let sugSig = '';
 function renderSug() {
-  requestAnimationFrame(frostPos);
+  const sig = sugList.join('|') + '#' + fixTarget + '#' + !!panel;
+  if (sig === sugSig) { updateChip(); return; }      // подсказки те же — не перерисовываем
+  sugSig = sig;
+  requestAnimationFrame(() => {            // стеклу нужно знать место только у выделенной подсказки
+    const fx = document.querySelector('#sugg>.fix');
+    if (fx && (cfg.style === 'glass' || cfg.style === 'matte')) { const [x, y] = pagePos(fx); frostFixed(fx, x, y); }
+  });
   const box = $('sugg');
   box.innerHTML = sugList.map(x =>
     `<div class="${x === fixTarget ? 'fix' : ''}" data-s="${esc(x)}">${esc(x)}</div>`).join('');
@@ -740,7 +787,7 @@ $('trClose').innerHTML = ICON.close;
 try { const t = store('trTo'); if (t) tr.to = t; } catch (e) {}
 
 function openTr(on) {
-  requestAnimationFrame(frostPos);
+  frostSoon();
   tr.on = on;
   if (on) {
     tr.buf = ''; tr.out = ''; tr.outFor = null; tr.status = '';
@@ -828,6 +875,27 @@ $('trLangs').addEventListener('click', e => {
 });
 
 // =====================================================================
+// СНЕГ: 26 снежинок, каждая — отдельный слой, анимация целиком на видеокарте
+// (процессор телефона снегом не занят вообще)
+// =====================================================================
+const snowEl = document.createElement('div');
+snowEl.id = 'snow';
+document.body.appendChild(snowEl);
+function applySnow() {
+  const on = cfg.snow && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!on) { snowEl.innerHTML = ''; return; }
+  if (snowEl.childElementCount) return;
+  let h = '';
+  for (let i = 0; i < 32; i++) {
+    const big = i % 6 === 0, size = big ? 8 + Math.random() * 3 : 3.5 + Math.random() * 3.5, dur = big ? 9 + Math.random() * 4 : 6 + Math.random() * 7;
+    h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;`
+      + `opacity:${(.45 + Math.random() * .5).toFixed(2)};--dx:${(Math.random() * 60 - 30).toFixed(0)}px;`
+      + `animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s"></i>`;
+  }
+  snowEl.innerHTML = h;
+}
+
+// =====================================================================
 // размер клавиш
 // =====================================================================
 const SIZES = { xs: { h: 188, fs: 0.8, name: 'Мини' }, s: { h: 252, fs: 0.92, name: 'Малые' },
@@ -887,15 +955,17 @@ function rowAt(y) {
 const pv = $('pv');
 let pvKey = null, pvT = 0;
 function showPreview(el) {
-  const r = el.getBoundingClientRect();
+  const r = rectOf(el);
   const w = Math.max(46, r.width * 1.35);
   pv.textContent = el.firstChild.nodeValue;
-  pv.style.width = w + 'px';
-  pv.style.left = Math.min(Math.max(2, r.left + r.width / 2 - w / 2), innerWidth - w - 2) + 'px';
-  pv.style.top = Math.max(0, r.top - 64) + 'px';
-  frostFixed(pv, parseFloat(pv.style.left), parseFloat(pv.style.top));
+  const left = Math.min(Math.max(2, r.left + r.width / 2 - w / 2), innerWidth - w - 2), top = Math.max(0, r.top - 64);
+  pv.style.width = w + 'px'; pv.style.left = left + 'px'; pv.style.top = top + 'px';
+  if (cfg.style === 'glass' || cfg.style === 'matte') frostFixed(pv, left, top);
   clearTimeout(pvT);
-  pv.classList.remove('show'); void pv.offsetWidth; pv.classList.add('show');
+  pv.classList.add('show');
+  // анимация появления целиком на видеокарте (раньше перезапуск анимации заставлял пересчитывать раскладку)
+  pv.animate([{ opacity: 0, transform: 'translateY(14px) scale(.4)' }, { opacity: 1, transform: 'none' }],
+    { duration: 380, easing: window.SPRING || 'cubic-bezier(.34,1.8,.5,1)' });
   pvKey = el;
 }
 function hidePreview(el) {
@@ -1181,7 +1251,7 @@ function updateChip() {
 
 // panel: false | 'clip' | 'set'
 function openPanel(name) {
-  requestAnimationFrame(frostPos);
+  frostSoon();
   if (name && tr.on) openTr(false);
   panel = name || false;
   if (panel) { sugList = []; renderSug(); }
@@ -1305,7 +1375,7 @@ const FONTS = [
   { id: 'caveat', name: 'Caveat', css: 'Caveat,cursive' },
 ];
 
-let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true };
+let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false };
 try { Object.assign(cfg, JSON.parse(store('cfg') || '{}')); } catch (e) {}
 let sys = null;   // цвета системы (из обоев), приходят из Kotlin
 
@@ -1364,6 +1434,9 @@ function renderSettings() {
     `<div class="tgr" data-tg="sugg"><div>Подсказки слов<small>полоска над клавиатурой</small></div><div class="tg ${cfg.sugg ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="swipe"><div>Свайп-набор<small>веди пальцем по буквам</small></div><div class="tg ${cfg.swipe ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="autofix"><div>Автозамена<small>исправляет опечатки по пробелу</small></div><div class="tg ${cfg.autofix ? 'on' : ''}"></div></div>`;
+  $('fx').innerHTML =
+    `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="snow"><div>Снег ❄️<small>новогодний снегопад</small></div><div class="tg ${cfg.snow ? 'on' : ''}"></div></div>`;
   $('modeSeg').innerHTML = MODES.map(([id, n]) =>
     `<div class="${cfg.mode === id ? 'sel' : ''}" data-m="${id}">${n}</div>`).join('');
   $('fonts').innerHTML = FONTS.map(f =>
@@ -1383,7 +1456,11 @@ setPanel.addEventListener('click', e => {
   A.haptic();
   if (st) cfg.style = st.dataset.st;
   if (sz) { cfg.size = sz.dataset.sz; applySize(); }
-  if (tg) cfg[tg.dataset.tg] = !cfg[tg.dataset.tg];
+  if (tg) {
+    cfg[tg.dataset.tg] = !cfg[tg.dataset.tg];
+    if (tg.dataset.tg === 'digits') { lastSig = ''; render(); }
+    if (tg.dataset.tg === 'snow') applySnow();
+  }
   if (d) cfg.color = d.dataset.c;
   if (m) cfg.mode = m.dataset.m;
   if (f) cfg.font = f.dataset.f;
@@ -1463,17 +1540,35 @@ function pagePos(el) {   // без учёта анимаций (transform), по
   for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
   return [x, y];
 }
+// координаты клавиш запоминаем ОДИН раз после отрисовки (а не меряем на каждое нажатие)
+function cacheRects() {
+  for (const k of keysEl.querySelectorAll('.k')) {
+    const [x, y] = pagePos(k), w = k.offsetWidth, h = k.offsetHeight;
+    k._r = { left: x, top: y, width: w, height: h, right: x + w, bottom: y + h };
+  }
+}
+function rectOf(el) { return el._r || el.getBoundingClientRect(); }
 function frostPos() {
+  cacheRects();
   if (cfg.style !== 'glass' && cfg.style !== 'matte') return;
   for (const el of document.querySelectorAll(FROST_SEL)) {
-    const [x, y] = pagePos(el);
+    const [x, y] = el._r ? [el._r.left, el._r.top] : pagePos(el);
+    if (el._fx === x && el._fy === y) continue;          // не сдвинулась — ничего не трогаем
+    el._fx = x; el._fy = y;
     el.classList.add('fz');
     el.style.setProperty('--bx', -x + 'px'); el.style.setProperty('--by', -y + 'px');
   }
 }
+let frostQ = false;
+function frostSoon() { if (!frostQ) { frostQ = true; requestAnimationFrame(() => { frostQ = false; frostPos(); }); } }
 function frostFixed(el, x, y) { el.classList.add('fz'); el.style.setProperty('--bx', -x + 'px'); el.style.setProperty('--by', -y + 'px'); }
 let frostRT = 0;
-window.addEventListener('resize', () => { clearTimeout(frostRT); frostRT = setTimeout(() => makeFrost(), 80); });
+window.addEventListener('resize', () => {
+  for (const k of keysEl.querySelectorAll('.k')) k._r = null;     // размер поменялся — координаты заново
+  clearTimeout(frostRT); frostRT = setTimeout(() => { makeFrost(true); frostPos(); }, 80);
+});
+// словари Т9 готовим заранее, пока клавиатура простаивает (а не на первом нажатии)
+(window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { try { dict('en'); dict('ru'); } catch (e) {} });
 
 // ---------- вызовы из Kotlin ----------
 function setTheme(t) { sys = t.light ? t : { light: t, dark: t, night: false }; applyTheme(); if (panel === 'set') renderSettings(); }
@@ -1497,6 +1592,7 @@ function autoCaps(on, local) {
 
 applyTheme();
 applySize();
+applySnow();
 loadBg();
 render();
 onClipsChanged();
