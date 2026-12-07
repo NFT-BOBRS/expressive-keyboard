@@ -69,11 +69,11 @@ svg{width:22px;height:22px;display:block}
   flex:1 1 0;min-width:0;position:relative;
   display:flex;align-items:center;justify-content:center;
   border-radius:10px;background:var(--key);color:var(--keyText);font-size:calc(23px * var(--fs, 1));
-  transition:border-radius .5s var(--spring),transform .4s var(--spring);
+  transition:border-radius .5s var(--spring),transform .4s var(--spring),background-color .14s;
 }
 .k.down{
   border-radius:24px;transform:scale(.88);background:var(--press);
-  transition-duration:.1s,.1s;
+  transition-duration:.1s,.1s,.05s;
 }
 .k i{position:absolute;top:3px;right:5px;font-size:11px;font-style:normal;opacity:.5}
 .k.pop{background:var(--accent);color:var(--onAccent)}
@@ -224,12 +224,14 @@ body.hasbg.st-glass #bg::after{opacity:.08}
 #top>.ib,#top>.sb{transition:opacity .2s,transform .45s var(--spring),
   border-radius .45s var(--spring),background .2s,color .2s}
 #top.typing>.ib,#top.typing>.sb{opacity:0;transform:scale(.4);pointer-events:none}
-#sugg{position:absolute;inset:1px 0;display:none;gap:4px}
-#top.typing #sugg{display:flex}
+#sugg{position:absolute;inset:1px 0;display:flex;gap:4px;opacity:0;pointer-events:none;transform:translateY(4px);
+  transition:opacity .18s,transform .45s var(--spring)}
+#top.typing #sugg{opacity:1;pointer-events:auto;transform:none}
 #sugg div{flex:1;min-width:0;display:grid;place-items:center;border-radius:19px;font-size:15px;padding:0 6px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:pop .45s var(--spring) backwards;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   transition:transform .4s var(--spring),border-radius .4s var(--spring),background .2s}
-#sugg div:nth-child(2){animation-delay:.03s}#sugg div:nth-child(3){animation-delay:.06s}
+#sugg.fresh div{animation:pop .45s var(--spring) backwards}
+#sugg.fresh div:nth-child(2){animation-delay:.03s}#sugg.fresh div:nth-child(3){animation-delay:.06s}
 #sugg div.fix{background:var(--fn);color:var(--fnText);font-weight:700}
 #sugg div:active{transform:scale(.92);border-radius:10px;background:var(--press)}
 .k.fixed{animation:fixed .6s var(--spring)}
@@ -364,7 +366,7 @@ body.mini #pv{height:46px;font-size:24px}
    - тени: только тонкие внутренние кромки, без больших мягких теней
    - блик сверху — часть фона, а не отдельный слой ::before
    ===================================================================== */
-.st-glass .k,.st-matte .k{will-change:transform;transition:transform .4s var(--spring);contain:layout paint}
+.st-glass .k,.st-matte .k{will-change:transform;transition:transform .4s var(--spring)}
 .st-glass .k.down,.st-matte .k.down{border-radius:inherit}
 .st-glass .k.down{border-radius:15px}
 .st-glass .enter.down{border-radius:20px}
@@ -734,6 +736,8 @@ function renderSug() {
     if (fx && (cfg.style === 'glass' || cfg.style === 'matte')) { const [x, y] = pagePos(fx); frostFixed(fx, x, y); }
   });
   const box = $('sugg');
+  // "подпрыгивание" — только когда полоска появляется, а не на каждой букве
+  box.classList.toggle('fresh', !topEl.classList.contains('typing'));
   box.innerHTML = sugList.map(x =>
     `<div class="${x === fixTarget ? 'fix' : ''}" data-s="${esc(x)}">${esc(x)}</div>`).join('');
   updateChip();
