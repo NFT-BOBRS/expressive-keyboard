@@ -1,67 +1,123 @@
 package com.lev.expressive
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
+import android.view.HapticFeedbackConstants
+import android.view.View
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.webkit.JavascriptInterface
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Toast
+import org.json.JSONObject
 import java.io.File
 
-// Экран PRIMM: включение клавиатуры и выбор фона
+// Экран PRIMM: включение клавиатуры, выбор, проверка, фон. Дизайн — assets/app.html
 class MainActivity : Activity() {
 
+    private lateinit var web: WebView
+    private var loaded = false
     private var fromKeyboard = false
+    private val main = Handler(Looper.getMainLooper())
 
+    private val night get() =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val d = resources.displayMetrics.density
-        val pad = (24 * d).toInt()
+        val bg = Color.parseColor(Palette.colors(this, night)["bg"])
+        paintSystemBars(bg)
 
-        fun label(s: String, size: Float) = TextView(this).apply {
-            text = s
-            textSize = size
-            setPadding(0, 0, 0, (16 * d).toInt())
+        web = WebView(this)
+        web.setBackgroundColor(bg)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.isVerticalScrollBarEnabled = false
+        web.overScrollMode = View.OVER_SCROLL_NEVER
+        web.addJavascriptInterface(AppBridge(), "App")
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String) { loaded = true; refresh() }
         }
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad * 3, pad, pad)
-        }
-        root.addView(label("PRIMM", 30f))
-        root.addView(label("1. Включи клавиатуру\n2. Выбери её\n3. Попробуй в поле ниже", 17f))
-        root.addView(Button(this).apply {
-            text = "1. Включить"
-            setOnClickListener { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
-        })
-        root.addView(Button(this).apply {
-            text = "2. Выбрать"
-            setOnClickListener {
-                getSystemService(InputMethodManager::class.java).showInputMethodPicker()
-            }
-        })
-        root.addView(Button(this).apply {
-            text = "Фон клавиатуры"
-            setOnClickListener { pickImage() }
-        })
-        root.addView(EditText(this).apply { hint = "Напиши что-нибудь…" })
-        setContentView(root)
+        web.loadUrl("file:///android_asset/app.html")
+        setContentView(web)
 
         // открыли из настроек клавиатуры — сразу показываем выбор фото
         if (savedInstanceState == null && intent.getBooleanExtra("pickBg", false)) {
             fromKeyboard = true
             pickImage()
         }
+    }
+
+    // статус-бар и панель навигации в цвет фона
+    @Suppress("DEPRECATION")
+    private fun paintSystemBars(bg: Int) {
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+        window.decorView.systemUiVisibility = if (night) 0 else
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    }
+
+    override fun onResume() { super.onResume(); refresh() }
+
+    // закрылось окно выбора клавиатуры — обновляем шаги
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) { refresh(); main.postDelayed({ refresh() }, 400) }
+    }
+
+    private fun refresh() { if (loaded) web.evaluateJavascript("refresh()", null) }
+
+    private fun isEnabled(): Boolean =
+        getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName == packageName }
+
+    private fun isDefault(): Boolean =
+        Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.startsWith("$packageName/") == true
+
+    inner class AppBridge {
+        @JavascriptInterface
+        fun theme(): String = JSONObject()
+            .put("light", JSONObject(Palette.colors(this@MainActivity, false)))
+            .put("dark", JSONObject(Palette.colors(this@MainActivity, true)))
+            .put("night", night).toString()
+
+        @JavascriptInterface fun enabled(): Boolean = isEnabled()
+        @JavascriptInterface fun isDefault(): Boolean = this@MainActivity.isDefault()
+        @JavascriptInterface fun hasBg(): Boolean = File(filesDir, "bg.jpg").exists()
+        @JavascriptInterface fun version(): String =
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+
+        @JavascriptInterface
+        fun openEnable() { main.post { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) } }
+
+        @JavascriptInterface
+        fun openPicker() { main.post { getSystemService(InputMethodManager::class.java).showInputMethodPicker() } }
+
+        @JavascriptInterface
+        fun pickBg() { main.post { pickImage() } }
+
+        @JavascriptInterface
+        fun clearBg() {
+            File(filesDir, "bg.jpg").delete()
+            getSharedPreferences("kb", Context.MODE_PRIVATE).edit().putLong("bgVer", System.currentTimeMillis()).apply()
+            main.post { refresh() }
+        }
+
+        @JavascriptInterface
+        fun haptic() { main.post { web.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) } }
     }
 
     private fun pickImage() {
@@ -85,7 +141,7 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "Не получилось открыть фото", Toast.LENGTH_SHORT).show()
             }
         }
-        if (fromKeyboard) finish()
+        if (fromKeyboard) finish() else refresh()
     }
 
     companion object {
