@@ -57,7 +57,8 @@ h1{font-family:Unbounded,"Google Sans",sans-serif;font-weight:500;font-size:40px
 .step.active{background:var(--fn);color:var(--fnText);border-radius:34px}
 .step.done{background:color-mix(in srgb,var(--key) 70%,var(--bg))}
 .step.locked{opacity:.55}
-.step.locked .btn,.step.locked textarea{pointer-events:none}
+.step.locked .btn{pointer-events:none}
+.step.locked .try{opacity:1}
 /* выполненный шаг сворачивается: остаётся заголовок и галочка */
 .step.done{padding:12px 18px;align-items:center}
 .step.done p{display:none}
@@ -270,7 +271,7 @@ function refresh() {
   $('a1').innerHTML = en ? `<span class="ok">${IC.check}Включена</span>` : btn('enable', 'Открыть настройки', IC.open);
   $('a2').innerHTML = def ? `<span class="ok">${IC.check}Выбрана</span>`
     : btn('picker', 'Выбрать клавиатуру', IC.pick, en ? '' : 'tonal');
-  $('tryBox').disabled = !def;
+  $('tryBox').placeholder = def ? 'Напиши что-нибудь…' : 'Можно попробовать и сейчас — но PRIMM ещё не выбрана';
   $('progNum').textContent = `${n} / 2`;
   $('progText').textContent = n === 2 ? 'Готово!' : n === 1 ? 'Остался 1 шаг' : 'Осталось 2 шага';
   $('waveFill').style.width = `calc(${n * 50}% - ${n === 2 ? 0 : 4}px)`;
@@ -281,7 +282,7 @@ function refresh() {
     : 'Поставь любое фото на фон — особенно красиво в стилях Liquid Glass и Матовый.';
   $('bgRow').innerHTML = btn('bg', bg ? 'Сменить фото' : 'Выбрать фото', IC.photo, 'tonal') + (bg ? btn('nobg', 'Убрать', IC.close, 'tonal') : '');
   // только что всё сделал — праздник
-  if (prev !== null && prev < 2 && n === 2) { confetti(); setTimeout(() => $('tryBox').focus(), 700); }
+  if (prev !== null && prev < 2 && n === 2) { confetti(); setTimeout(() => { $('tryBox').focus(); App.showKeyboard && App.showKeyboard(); }, 700); }
   prev = n;
 }
 document.addEventListener('click', e => {
@@ -297,6 +298,11 @@ document.addEventListener('click', e => {
   }, 120);
 });
 $('logo').addEventListener('click', () => App.haptic());
+// тап по полю — точно открываем клавиатуру и прокручиваем поле над ней
+['click', 'focus'].forEach(ev => $('tryBox').addEventListener(ev, () => {
+  if (App.showKeyboard) App.showKeyboard();
+  setTimeout(() => $('tryBox').scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+}));
 
 // ---------- конфетти ----------
 function confetti() {

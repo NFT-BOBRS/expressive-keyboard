@@ -48,6 +48,8 @@ class MainActivity : Activity() {
         web.settings.domStorageEnabled = true
         web.isVerticalScrollBarEnabled = false
         web.overScrollMode = View.OVER_SCROLL_NEVER
+        web.isFocusable = true
+        web.isFocusableInTouchMode = true
         web.addJavascriptInterface(AppBridge(), "App")
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) { loaded = true; refresh() }
@@ -84,8 +86,15 @@ class MainActivity : Activity() {
     private fun isEnabled(): Boolean =
         getSystemService(InputMethodManager::class.java).enabledInputMethodList.any { it.packageName == packageName }
 
-    private fun isDefault(): Boolean =
-        Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.startsWith("$packageName/") == true
+    private fun isDefault(): Boolean {
+        // Android 14+: спрашиваем систему напрямую; на старых — через настройку
+        if (Build.VERSION.SDK_INT >= 34) {
+            val cur = getSystemService(InputMethodManager::class.java).currentInputMethodInfo
+            if (cur != null) return cur.packageName == packageName
+        }
+        val id = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD) ?: return false
+        return id.startsWith("$packageName/")
+    }
 
     inner class AppBridge {
         @JavascriptInterface
@@ -114,6 +123,15 @@ class MainActivity : Activity() {
             File(filesDir, "bg.jpg").delete()
             getSharedPreferences("kb", Context.MODE_PRIVATE).edit().putLong("bgVer", System.currentTimeMillis()).apply()
             main.post { refresh() }
+        }
+
+        // показать клавиатуру для поля "Попробуй" (на некоторых телефонах сама не открывается)
+        @JavascriptInterface
+        fun showKeyboard() {
+            main.post {
+                web.requestFocus()
+                getSystemService(InputMethodManager::class.java).showSoftInput(web, InputMethodManager.SHOW_IMPLICIT)
+            }
         }
 
         @JavascriptInterface
