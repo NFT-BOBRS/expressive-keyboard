@@ -106,11 +106,20 @@ class KeyboardService : InputMethodService() {
         updateWord()
     }
 
-    // слово перед курсором — для подсказок Т9
+    // слово перед курсором — для подсказок Т9 (+ предыдущее слово: Т9 учится, что ты пишешь после чего)
+    private val wordRe = Regex("[\\p{L}'-]+$")
+    private val prevRe = Regex("([\\p{L}'-]+)[ ,;:]+$")
     private fun updateWord() {
-        val before = currentInputConnection?.getTextBeforeCursor(48, 0)?.toString() ?: ""
-        val word = Regex("[\\p{L}'-]+$").find(before)?.value ?: ""
-        js("onWord(${JSONObject.quote(word)})")
+        val before = currentInputConnection?.getTextBeforeCursor(64, 0)?.toString() ?: ""
+        val word = wordRe.find(before)?.value ?: ""
+        val prev = prevRe.find(before.substring(0, before.length - word.length))?.groupValues?.get(1) ?: ""
+        js("onWord(${JSONObject.quote(word)},${JSONObject.quote(prev)})")
+    }
+
+    // приложение просит не запоминать ввод (инкогнито в браузере и т.п.) — Т9 ничему не учится
+    private fun learnAllowed(): Boolean {
+        val ei = currentInputEditorInfo ?: return false
+        return (ei.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) == 0 && suggestAllowed()
     }
 
     // можно ли показывать подсказки (не в паролях, почте и ссылках)
@@ -151,6 +160,7 @@ class KeyboardService : InputMethodService() {
         js("setEnter('${enterKind()}')")
         js("setMode('${modeOf()}')")
         js("setSuggest(${suggestAllowed()})")
+        js("setLearn(${learnAllowed()})")
         updateWord()
         js("onClipsChanged()")
         js("loadBg()")
@@ -369,6 +379,34 @@ class KeyboardService : InputMethodService() {
                         .addOnSuccessListener { out -> js("onTranslated($id, ${JSONObject.quote(out)})") }
                         .addOnFailureListener { js("onTrStatus('error')") }
                 }.addOnFailureListener { js("onTrStatus('offline')") }
+            }
+        }
+
+        // ---- ИИ-доработка текста: прочитать поле и заменить его исправленным ----
+        @JavascriptInterface
+        fun readField(id: Int) {
+            main.post {
+                val ic = currentInputConnection ?: return@post
+                val o = JSONObject().put("id", id).put("ok", suggestAllowed())
+                val sel = ic.getSelectedText(0)?.toString()
+                if (!sel.isNullOrEmpty()) o.put("sel", sel).put("before", "").put("after", "")
+                else o.put("before", ic.getTextBeforeCursor(4000, 0)?.toString() ?: "")
+                    .put("after", ic.getTextAfterCursor(4000, 0)?.toString() ?: "")
+                js("onField($o)")
+            }
+        }
+
+        // стереть delBefore символов до курсора и delAfter после, вставить textBefore|курсор|textAfter
+        @JavascriptInterface
+        fun writeField(delBefore: Int, delAfter: Int, textBefore: String, textAfter: String) {
+            main.post {
+                val ic = currentInputConnection ?: return@post
+                ic.beginBatchEdit()
+                if (delBefore > 0 || delAfter > 0) ic.deleteSurroundingText(delBefore, delAfter)
+                ic.commitText(textBefore, 1)
+                if (textAfter.isNotEmpty()) ic.commitText(textAfter, 0)
+                ic.endBatchEdit()
+                updateCaps()
             }
         }
 

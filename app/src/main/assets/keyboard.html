@@ -403,6 +403,40 @@ body:not(.dark):not(.hasbg) #snow i{background:radial-gradient(circle,color-mix(
 #keys.cursor .space{background:var(--accent);border-radius:999px;transform:scaleY(1.06)}
 #keys.cursor .space::after{content:"‹  ›";position:absolute;color:var(--onAccent);font-size:20px;font-weight:700;letter-spacing:6px}
 .st-glass #keys.cursor .space,.st-matte #keys.cursor .space{--tint:linear-gradient(var(--accent),var(--accent))}
+
+/* ================= ✨ ИИ-доработка: плашка с итогом ================= */
+#top.ai>.ib,#top.ai>.sb,#top.ai>#sugg,#top.ai>.chip{visibility:hidden}
+#aiChip{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:18px;
+  background:var(--accent);color:var(--onAccent);font-size:14px;font-weight:600;z-index:2;animation:pop .45s var(--spring)}
+#aiChip b{padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--onAccent) 22%,transparent)}
+#aiBtn.busy svg{animation:spinAi .8s linear infinite}
+@keyframes spinAi{to{transform:rotate(360deg)}}
+
+/* ================= ползунок (размытие фона) ================= */
+.sld{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border-radius:16px;background:var(--key);
+  margin-top:6px;font-size:14px;font-weight:600}
+.sld input{flex:1;min-width:0;margin:0;height:16px;border-radius:8px;-webkit-appearance:none;appearance:none;touch-action:none;
+  background:linear-gradient(90deg,var(--accent) var(--p,0%),var(--fn) 0)}
+.sld input::-webkit-slider-thumb{-webkit-appearance:none;width:6px;height:32px;border-radius:3px;background:var(--accent);
+  box-shadow:0 0 0 3px var(--key)}
+.sld b{width:40px;text-align:right;font-size:13px}
+.st-matte .sld,.st-glass .sld{background:color-mix(in srgb,var(--key) 55%,transparent)}
+.tgr.btn{justify-content:center;color:var(--accent)}
+
+/* =====================================================================
+   ТУРБО-РЕЖИМ: никаких анимаций, теней, масок и снега.
+   Клавиши просто меняют цвет — это самое дешёвое, что умеет браузер.
+   ===================================================================== */
+body.lite *,body.lite *::before,body.lite *::after{animation:none!important;transition:none!important;
+  box-shadow:none!important;text-shadow:none!important}
+body.lite .fz{background:var(--tint)!important}
+body.lite .k.down{-webkit-mask-image:none!important;mask-image:none!important;isolation:auto!important}
+body.lite .st-glass .k.down,body.lite.st-glass .k.down{transform:scale(1.06)}
+body.lite #snow,body.lite #trail{display:none}
+body.lite .et{filter:none}
+body.lite #pv{will-change:auto}
+body.lite #keys{contain:layout paint}
+body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
 </style>
 </head>
 <body>
@@ -413,9 +447,11 @@ body:not(.dark):not(.hasbg) #snow i{background:radial-gradient(circle,color-mix(
   <div class="ib" id="clipBtn"></div>
   <div class="ib" id="emoBtn"></div>
   <div class="ib" id="trBtn"></div>
+  <div class="ib" id="aiBtn"></div>
   <div class="sb" id="setBtn"></div>
   <div id="sugg"></div>
   <div class="chip hidden" id="chip"><span id="chipText"></span></div>
+  <div id="aiChip" class="hidden"></div>
 </div>
 
 <div id="trBar" class="hidden">
@@ -432,8 +468,9 @@ body:not(.dark):not(.hasbg) #snow i{background:radial-gradient(circle,color-mix(
 </div>
 
 <div id="setPanel" class="hidden">
+  <div class="sec">Скорость</div><div id="perf"></div>
   <div class="sec">Стиль</div><div class="stl" id="styles"></div>
-  <div class="sec">Фон</div><div class="bgr" id="bgRow"></div>
+  <div class="sec">Фон</div><div class="bgr" id="bgRow"></div><div id="blurBox"></div>
   <div class="sec">Цвет</div><div class="sw" id="swatches"></div>
   <div class="sec">Тема</div><div class="seg" id="modeSeg"></div>
   <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div>
@@ -607,8 +644,8 @@ function applyCase() {
 const topEl = $('top');
 const tr = { on: false, buf: '', to: 'en', id: 0, out: '', outFor: null, status: '', t: 0, req: {}, wantCommit: false };
 const OUT = {
-  type(t) { lastCorr = null; if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
-  backspace() { if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
+  type(t) { lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
+  backspace() { if (aiUndo) aiHide(); if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
   enter() { lastCorr = null; if (tr.on) trCommit(); else A.enter(); },
   replace(len, text) {
     if (tr.on) { tr.buf = tr.buf.slice(0, tr.buf.length - len) + text; trChanged(); }
@@ -650,6 +687,52 @@ function dict(l) {
   for (const w of safe) if (!rank.has(w)) rank.set(w, 5000);
   return (DIC[l] = { words, rank, safe, bad: new Set(DICT_BAD[l].split(' ')) });
 }
+// =====================================================================
+// Т9 УЧИТСЯ У ТЕБЯ: какие слова ты пишешь (и что после чего) — хранится только на телефоне
+// =====================================================================
+let UD = { w: { en: {}, ru: {} }, bi: {} };     // w[язык][слово] = сколько раз; bi["слово следующее"] = сколько раз
+try { const u = JSON.parse(store('ud') || 'null'); if (u && u.w && u.bi) UD = u; } catch (e) {}
+let prevWord = '', learnOk = true, udT = 0;
+const norm = w => w.toLowerCase().replace(/ё/g, 'е');
+const langOf = w => /[а-я]/.test(w) ? 'ru' : /[a-z]/.test(w) ? 'en' : null;
+function udSave() {
+  clearTimeout(udT);
+  udT = setTimeout(() => {
+    for (const l in UD.w) {                      // не даём словарю разрастись
+      const e = Object.entries(UD.w[l]);
+      if (e.length > 3000) UD.w[l] = Object.fromEntries(e.sort((a, b) => b[1] - a[1]).slice(0, 2500));
+    }
+    const b = Object.entries(UD.bi);
+    if (b.length > 6000) UD.bi = Object.fromEntries(b.sort((x, y) => y[1] - x[1]).slice(0, 5000));
+    store('ud', JSON.stringify(UD));
+  }, 1500);
+}
+function learn(word, prev, amt = 1) {
+  if (!cfg.learn || !learnOk || !sugOn || tr.on || !word) return;
+  const lw = norm(word);
+  if (lw.length < 2 || lw.length > 24 || !/^[\p{L}'-]+$/u.test(lw)) return;
+  const L = langOf(lw);
+  if (!L) return;
+  UD.w[L][lw] = Math.max(0, Math.min(999, (UD.w[L][lw] || 0) + amt));
+  if (!UD.w[L][lw]) delete UD.w[L][lw];
+  if (prev && amt > 0) {
+    const lp = norm(prev);
+    if (langOf(lp) === L) { const k = lp + ' ' + lw; UD.bi[k] = Math.min(999, (UD.bi[k] || 0) + 1); }
+  }
+  udSave();
+}
+const uc = (L, w) => (UD.w[L] && UD.w[L][w]) || 0;
+const bc = (p, w) => (p && UD.bi[norm(p) + ' ' + w]) || 0;
+function udSize() { return Object.keys(UD.w.en).length + Object.keys(UD.w.ru).length; }
+function udForget() { UD = { w: { en: {}, ru: {} }, bi: {} }; store('ud', JSON.stringify(UD)); setWord(curWord); }
+function setLearn(on) { learnOk = !!on; }
+// какое слово обычно пишешь после prev (только то, что было хотя бы 2 раза)
+function predictNext(prev) {
+  const lp = norm(prev), pre = lp + ' ', out = [];
+  for (const k in UD.bi) if (UD.bi[k] >= 2 && k.startsWith(pre)) out.push([k.slice(pre.length), UD.bi[k]]);
+  return out.sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => shift ? x[0][0].toUpperCase() + x[0].slice(1) : x[0]);
+}
+
 // соседние клавиши — промах пальцем
 const ADJ = {};
 for (const rows of [['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю']]) {
@@ -681,30 +764,47 @@ function computeSug(word) {
   const lw = word.toLowerCase().replace(/ё/g, 'е');
   const L = /[а-я]/.test(lw) ? 'ru' : /[a-z]/.test(lw) ? 'en' : null;
   if (!L || typeof DICT === 'undefined') return { list: [], fix: null };
-  const D = dict(L), r = D.rank.get(lw);
-  let valid = r !== undefined;
-  const comps = [];
+  const D = dict(L), r = D.rank.get(lw), U = UD.w[L] || {}, mine = U[lw] || 0;
+  // слово, которое ты сам написал 2+ раза, — уже не опечатка
+  let valid = r !== undefined || mine >= 2;
   let fixes = [];
+  // продолжения: частые из словаря + твои слова; чем чаще ты их пишешь (и после этого слова), тем выше
+  const cm = new Map();
+  let n = 0;
   for (const w of D.words) {
-    if (comps.length >= 3) break;
-    if (w.length > lw.length && w.startsWith(lw) && !D.bad.has(w)) comps.push(w);
+    if (n >= 8) break;
+    if (w.length > lw.length && w.startsWith(lw) && !D.bad.has(w)) { cm.set(w, 0); n++; }
   }
+  for (const w in U) if (w.length > lw.length && w.startsWith(lw)) cm.set(w, 0);
+  for (const w of cm.keys()) {
+    const rk = D.rank.get(w);
+    cm.set(w, Math.log((rk ?? 30000) + 50) - 1.3 * Math.log2(1 + (U[w] || 0)) - 1.5 * Math.log2(1 + bc(prevWord, w)));
+  }
+  const comps = [...cm].sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
   // редкое "слово" (мусор из субтитров вроде helo) рядом с очень частым — считаем опечаткой
-  const weak = valid && r > 15000 && !D.bad.has(lw) && !D.safe.has(lw);
+  const weak = valid && mine < 2 && r > 15000 && !D.bad.has(lw) && !D.safe.has(lw);
   if ((!valid || weak) && lw.length >= 2) {
     const cand = [];
-    for (let i = 0; i < D.words.length && cand.length < 12; i++) {
+    const lim = cfg.lite ? 20000 : D.words.length;
+    for (let i = 0; i < lim && cand.length < 12; i++) {
       const w = D.words[i];
       if (w === lw || D.bad.has(w)) continue;
       const pen = near1(lw, w);
-      if (pen) cand.push([w, (i + 50) * pen]);
+      if (pen) cand.push([w, (i + 50) * pen / Math.pow(1 + (U[w] || 0) + bc(prevWord, w), 1.5)]);
+    }
+    for (const w in U) {                          // твои слова тоже могут быть исправлением
+      if (U[w] < 2 || w === lw || D.rank.has(w)) continue;
+      const pen = near1(lw, w);
+      if (pen) cand.push([w, 30000 * pen / Math.pow(1 + U[w] + bc(prevWord, w), 1.5)]);
     }
     fixes = cand.sort((x, y) => x[1] - y[1]).slice(0, 3).map(x => x[0]);
     if (weak) { fixes = fixes.filter(w => D.rank.get(w) * 20 < r); if (fixes.length) valid = false; }
   }
   let forced = null;
   if (L === 'en' && EN_FIX[lw] && word !== EN_FIX[lw]) { forced = EN_FIX[lw]; fixes = [forced, ...fixes]; valid = false; }
-  const raw = valid ? [word, ...comps] : fixes.length ? [fixes[0], word, ...fixes.slice(1), ...comps] : [word, ...comps];
+  const myComp = comps.find(w => (U[w] || 0) >= 2);
+  const raw = valid ? [word, ...comps]
+    : fixes.length ? [fixes[0], word, ...(myComp ? [myComp] : []), ...fixes.slice(1), ...comps] : [word, ...comps];
   const fix = forced ? (word === word.toUpperCase() && word.length > 1 ? forced.toUpperCase() : forced)
     : !valid && lw.length >= 3 && fixes.length ? matchCase(word, fixes[0]) : null;
   const seen = new Set(), list = [];
@@ -716,7 +816,7 @@ function computeSug(word) {
   }
   return { list, fix };
 }
-function onWord(w) { if (!tr.on) setWord(w); }
+function onWord(w, p) { if (!tr.on) { prevWord = p || ''; setWord(w); } }
 function setWord(w) {
   if (w.toLowerCase() !== noFix) noFix = '';
   curWord = w;
@@ -726,7 +826,9 @@ function setWord(w) {
     return;
   }
   if (swipeAlt && w !== swipeAlt.word) swipeAlt = null;
-  if (!cfg.sugg || !sugOn || !w || panel) { sugList = []; fixTarget = null; }
+  if (!w && prevWord && cfg.predict && cfg.sugg && sugOn && !panel && !tr.on) {   // после пробела — следующее слово
+    sugList = predictNext(prevWord); fixTarget = null;
+  } else if (!cfg.sugg || !sugOn || !w || panel) { sugList = []; fixTarget = null; }
   else {
     const r = computeSug(w);
     sugList = r.list;
@@ -758,10 +860,12 @@ $('sugg').addEventListener('click', e => {
   lastCorr = null;
   if (swipeAlt) {                                  // заменить слово, введённое свайпом
     const old = swipeAlt.word, nw = c.dataset.s;
+    learn(nw, null, 1);              // выбрал другой вариант свайпа — этот вариант важнее
     swipeAlt.alts = swipeAlt.alts.map(a => a === nw ? old : a); swipeAlt.word = nw;
     OUT.replace(old.length, nw);
     return;
   }
+  learn(c.dataset.s, prevWord);
   OUT.replace(curWord.length, c.dataset.s + ' ');
   if (tr.on) setWord('');
 });
@@ -771,9 +875,10 @@ function pressSpace() {
     const orig = curWord, fixed = fixTarget;
     OUT.replace(curWord.length, fixed + ' ');
     lastCorr = { orig, fixed };
+    learn(fixed, prevWord);
     const sp = keysEl.querySelector('.space');
     if (sp) { sp.classList.remove('fixed'); void sp.offsetWidth; sp.classList.add('fixed'); }
-  } else OUT.type(' ');
+  } else { learn(curWord, prevWord); OUT.type(' '); }
 }
 // ⌫ сразу после автозамены — возвращает как было
 function smartBackspace() {
@@ -781,6 +886,8 @@ function smartBackspace() {
     const { orig, fixed } = lastCorr;
     lastCorr = null;
     noFix = orig.toLowerCase();
+    learn(fixed, null, -1);          // исправление было лишним — забываем его
+    learn(orig, null, 2);            // а твоё слово запоминаем сразу: больше его не тронем
     OUT.replace(fixed.length + 1, orig);
     return;
   }
@@ -886,6 +993,173 @@ $('trLangs').addEventListener('click', e => {
   if (tr.buf.trim()) trRequest();
 });
 
+
+// =====================================================================
+// ✨ ИИ-ДОРАБОТКА ТЕКСТА — работает прямо на телефоне, без интернета:
+// заглавные буквы, запятые, пробелы, точка/вопрос в конце, опечатки (тем же Т9),
+// дефисы (кто-то, по-моему), английское I / I'm / don't
+// =====================================================================
+const AI = (() => {
+  const P = '', Q = '';
+  const L = '[\\p{L}]';
+  // перед этими словами в русском почти всегда нужна запятая
+  const RU_CONJ = 'а|но|зато|однако|что|чтобы|потому|если|хотя|поэтому|будто|словно|ведь|который|которая|которое|которые|которого|которой|котором|которым|которых|которую|которыми';
+  // ...кроме случаев "потому что", "а что если", "так что" и т.п.
+  const RU_NOCOMMA = new Set(['потому', 'так', 'то', 'и', 'а', 'но', 'или', 'ну', 'да', 'не', 'ни', 'за', 'при', 'чем', 'чём', 'кое', 'хоть', 'вот', 'же', 'для', 'с', 'в', 'на', 'по', 'о', 'об', 'от', 'до', 'из', 'к', 'у', 'без']);
+  const RU_PRON = new Set('я ты он она оно мы вы они это ну'.split(' '));
+  const RU_INTRO = 'привет|здравствуй|здравствуйте|приветик|спасибо|короче|кстати|блин|конечно|наверное|кажется|например|во-первых|во-вторых|слушай|смотри|кароче|ладно|честно|итак|значит|в общем|в итоге|по-моему|может быть|к сожалению|к счастью';
+  const EN_INTRO = 'hi|hey|hello|thanks|btw|however|anyway|actually|also|honestly|basically|so yeah|well then';
+  const INTRO_SET = new Set('привет приветик здравствуй здравствуйте слушай кстати hi hey hello btw'.split(' '));
+  const Q_LEAD = new Set('ты вы а ну и так он она они'.split(' '));
+  const RU_Q = new Set('кто что где когда почему зачем как какой какая какое какие каким какую куда откуда сколько чей чья чьё чьи разве неужели'.split(' '));
+  const EN_Q = new Set('what who whom whose where when why how which'.split(' '));
+  const EN_AUX = new Set('is are am was were do does did can could would will should shall have has may might'.split(' '));
+  const EN_SUBJ = new Set('you i we they he she it u there this that your my his her'.split(' '));
+
+  function fixSentence(t, cnt) {
+    // слова: опечатки и i → I — тем же движком, что и Т9 (с учётом твоих слов)
+    t = t.replace(/[\p{L}'-]+/gu, w => {
+      if (w.length < 1 || /^[-']|[-']$/.test(w)) return w;
+      let r;
+      try { r = computeSug(w); } catch (e) { return w; }
+      if (r.fix && r.fix !== w && (w.length >= 3 || /^i$|^im$/i.test(w))) { cnt.n++; return r.fix; }
+      return w;
+    });
+    return t;
+  }
+  function endMark(sent) {
+    let words = sent.toLowerCase().match(/[\p{L}'-]+/gu) || [];
+    if (!words.length) return '';
+    const n = words.length;
+    if (words.length > 1 && INTRO_SET.has(words[0])) words = words.slice(1);
+    const f = words[0], s2 = words[1];
+    const isQ = RU_Q.has(f) || EN_Q.has(f) || words.slice(0, 3).includes('ли') || (EN_AUX.has(f) && EN_SUBJ.has(s2))
+      || (Q_LEAD.has(f) && RU_Q.has(s2));
+    if (isQ) return '?';
+    return n >= 3 ? '.' : '';
+  }
+
+  return function fix(text) {
+    const cnt = { n: 0 };
+    const keep = [];
+    // ссылки, почты, @ники, #теги, числа с точками — не трогаем
+    let t = text.replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+\.\S+|[@#][\p{L}\d_]+|\S+\.(?:com|ru|org|net|io|me|app|dev|рф)\S*|\d+[.,:]\d+/giu,
+      m => { keep.push(m); return P + (keep.length - 1) + Q; });
+    const before = t;
+
+    t = t.replace(/[ \t]{2,}/g, ' ')                                    // двойные пробелы
+      .replace(/ +([,.!?;:…)])/g, '$1')                                 // пробел перед знаком
+      .replace(/([,;])(?=\p{L})/gu, '$1 ')                              // после запятой — пробел
+      .replace(/([.!?…]+)(?=\p{Lu})/gu, '$1 ')                          // после точки перед Заглавной — пробел
+      .replace(/,{2,}/g, ',').replace(/([!?])\1{3,}/g, '$1$1$1')
+      .replace(/ +$/gm, '');
+
+    // дефисы: кто то → кто-то, по моему → по-моему, из за → из-за
+    t = t.replace(/(^|[^\p{L}])(кто|что|где|куда|когда|как|какой|какая|какое|какие|какую|чей|почему|зачем|откуда|кого|чего|кому|чему|кем|чем|ктото)\s+(то|нибудь|либо)(?![\p{L}-])/giu, '$1$2-$3')
+      .replace(/(^|[^\p{L}])(из)\s+(за|под)(?![\p{L}-])/giu, '$1$2-$3')
+      .replace(/(^|[^\p{L}])(по)\s+(моему|твоему|русски|английски|тайски|китайски|испански|немецки|французски)(?![\p{L}-])(?!\s+(?:мнению|вкусу|желанию|адресу|делу))/giu, '$1$2-$3')
+      .replace(/(^|[^\p{L}])(вс[её])\s+(таки)(?![\p{L}-])/giu, '$1$2-$3');
+
+    // по предложениям (и по строкам)
+    t = t.split('\n').map(line => {
+      const parts = line.split(/(?<=[.!?…])\s+/);
+      return parts.map((sent, i) => {
+        if (!sent.trim()) return sent;
+        sent = fixSentence(sent, cnt);
+        // запятые перед союзами (русский)
+        sent = sent.replace(new RegExp(`(${L}+)(\\s+)(${RU_CONJ})(?![\\p{L}-])`, 'giu'), (m, prev, sp, conj) => {
+          const p = prev.toLowerCase();
+          if (RU_NOCOMMA.has(p)) return m;
+          if (conj.toLowerCase() === 'что' && RU_PRON.has(p)) return m;     // "ты что?" — без запятой
+          return prev + ',' + sp + conj;
+        });
+        // английское but
+        sent = sent.replace(/(\p{L}+)(\s+)(but)(?![\p{L}])/giu, (m, a, sp, b, off) => off > 6 && !/^(and|or|not|all|nothing|anything)$/i.test(a) ? a + ',' + sp + b : m);
+        // вводные слова в начале: "привет как дела" → "привет, как дела"
+        sent = sent.replace(new RegExp(`^(\\s*)(${RU_INTRO}|${EN_INTRO})(?=\\s+\\p{L})(?!\\s+(?:большое|огромное|тебе|вам|you|there|guys|all|everyone))`, 'iu'), '$1$2,');
+        // заглавная в начале предложения
+        sent = sent.replace(/^(\s*["«(]?)(\p{Ll})/u, (m, a, c) => a + c.toUpperCase());
+        // точка / вопрос в конце последнего куска строки
+        if (i === parts.length - 1 && /[\p{L}\d]$/u.test(sent)) sent += endMark(sent);
+        return sent;
+      }).join(' ');
+    }).join('\n');
+
+    t = t.replace(/,(\s*,)+/g, ',').replace(/,([.!?])/g, '$1');
+    if (t !== before) {
+      // считаем примерно, сколько мест поменялось
+      const left = new Map();
+      for (const w of before.split(/\s+/)) left.set(w, (left.get(w) || 0) + 1);
+      let d = 0;
+      for (const w of t.split(/\s+/)) { const k = left.get(w); if (k) left.set(w, k - 1); else d++; }
+      cnt.n = Math.max(cnt.n, d);
+    }
+    t = t.replace(new RegExp(P + '(\\d+)' + Q, 'g'), (m, i) => keep[+i]);
+    return { text: t, n: t === text ? 0 : Math.max(1, cnt.n) };
+  };
+})();
+
+const aiBtn = $('aiBtn'), aiChip = $('aiChip');
+aiBtn.innerHTML = S('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8zM5 15l.6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6z"/>');
+let aiId = 0, aiUndo = null, aiT = 0;
+function aiShow(html, ms) {
+  aiChip.innerHTML = html;
+  aiChip.classList.remove('hidden'); topEl.classList.add('ai');
+  clearTimeout(aiT); aiT = setTimeout(aiHide, ms);
+}
+function aiHide() { clearTimeout(aiT); aiChip.classList.add('hidden'); topEl.classList.remove('ai'); aiUndo = null; }
+const plural = (n, a, b, c) => n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c;
+function aiDone(n) {
+  if (!n) { aiShow('✨ Всё и так написано хорошо', 1800); return; }
+  aiShow(`✨ ${n} ${plural(n, 'правка', 'правки', 'правок')} <b>Отменить</b>`, 5000);
+}
+aiBtn.addEventListener('click', () => {
+  A.haptic();
+  if (panel) openPanel(false);
+  if (tr.on) {                                        // в переводчике — правим то, что пишешь в нём
+    const orig = tr.buf, r = AI(orig);
+    if (r.n) { tr.buf = r.text; trChanged(); aiUndo = { tr: orig, fixed: r.text }; }
+    aiDone(r.n);
+    return;
+  }
+  if (!A.readField) { aiShow('✨ Обнови приложение', 1800); return; }
+  aiBtn.classList.add('busy');
+  A.readField(++aiId);
+});
+// Kotlin прислал текст поля
+function onField(o) {
+  aiBtn.classList.remove('busy');
+  if (o.id !== aiId) return;
+  if (!o.ok) { aiShow('✨ В этом поле не работает', 1800); return; }
+  if (o.sel) {                                        // выделен кусок — правим только его
+    const r = AI(o.sel);
+    if (r.n) { A.writeField(0, 0, r.text, ''); aiUndo = { b: o.sel, a: '', fb: r.text, fa: '' }; }
+    aiDone(r.n); return;
+  }
+  const all = o.before + o.after;
+  if (!all.trim()) { aiShow('✨ Сначала напиши что-нибудь', 1600); return; }
+  const r = AI(all);
+  if (!r.n) { aiDone(0); return; }
+  // курсор стараемся оставить там же: если начало текста исправилось "само по себе" — режем по нему
+  let fb = r.text, fa = '';
+  if (o.after) {
+    const rb = AI(o.before).text;
+    if (r.text.startsWith(rb)) { fb = rb; fa = r.text.slice(rb.length); }
+  }
+  A.writeField(o.before.length, o.after.length, fb, fa);
+  aiUndo = { b: o.before, a: o.after, fb, fa };
+  lastCorr = null;
+  aiDone(r.n);
+}
+aiChip.addEventListener('click', () => {
+  if (!aiUndo) { aiHide(); return; }
+  A.haptic();
+  const u = aiUndo;
+  if (u.tr !== undefined) { if (tr.buf === u.fixed) { tr.buf = u.tr; trChanged(); } }
+  else A.writeField(u.fb.length, u.fa.length, u.b, u.a);
+  aiHide();
+});
+
 // =====================================================================
 // СНЕГ: 26 снежинок, каждая — отдельный слой, анимация целиком на видеокарте
 // (процессор телефона снегом не занят вообще)
@@ -894,7 +1168,7 @@ const snowEl = document.createElement('div');
 snowEl.id = 'snow';
 document.body.appendChild(snowEl);
 function applySnow() {
-  const on = cfg.snow && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const on = cfg.snow && !cfg.lite && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!on) { snowEl.innerHTML = ''; return; }
   if (snowEl.childElementCount) return;
   let h = '';
@@ -979,7 +1253,7 @@ function showPreview(el) {
   clearTimeout(pvT);
   pv.classList.add('show');
   // анимация появления целиком на видеокарте (раньше перезапуск анимации заставлял пересчитывать раскладку)
-  pv.animate([{ opacity: 0, transform: 'translateY(14px) scale(.4)' }, { opacity: 1, transform: 'none' }],
+  if (!cfg.lite) pv.animate([{ opacity: 0, transform: 'translateY(14px) scale(.4)' }, { opacity: 1, transform: 'none' }],
     { duration: 380, easing: window.SPRING || 'cubic-bezier(.34,1.8,.5,1)' });
   pvKey = el;
 }
@@ -1140,6 +1414,7 @@ window.addEventListener('pointermove', e => {
 });
 
 function startTrail() {
+  if (cfg.lite) return;            // турбо: след пальца не рисуем
   trail.width = innerWidth * devicePixelRatio; trail.height = innerHeight * devicePixelRatio;
   trailPts = [];
   cancelAnimationFrame(trailRAF);
@@ -1200,7 +1475,8 @@ function decodeSwipe(raw) {
   const S = new Set(Object.keys(C).filter(c => dist(P[0], C[c]) < R));
   const E = new Set(Object.keys(C).filter(c => dist(P[N - 1], C[c]) < R));
   const res = [];
-  const words = D.words, lim = words.length;
+  const U = UD.w[lang] || {};
+  const words = D.words.concat(Object.keys(U).filter(w => U[w] >= 2 && !D.rank.has(w))), lim = words.length;
   for (let i = 0; i < lim; i++) {
     const w = words[i];
     if (w.length < 2 || !S.has(w[0]) || !E.has(w[w.length - 1]) || D.bad.has(w)) continue;
@@ -1227,7 +1503,8 @@ function decodeSwipe(raw) {
     }
     order /= w.length * kw;
     const lenPen = Math.abs(Lu - (ideal.length > 1 ? plen(resample(ideal, 16)) : 0)) / kw;   // длинная линия — длинное слово
-    res.push([w, SW.shape * shape + SW.order * order + SW.len * lenPen + SW.freq * Math.log(i + 20)]);
+    const fr = SW.freq * Math.log((i < D.words.length ? i : 30000) + 20) - 0.2 * Math.log2(1 + (U[w] || 0)) - 0.15 * Math.log2(1 + bc(prevWord, w));
+    res.push([w, SW.shape * shape + SW.order * order + SW.len * lenPen + fr]);
   }
   res.sort((a, b) => a[1] - b[1]);
   return res.slice(0, 4).map(r => r[0]);
@@ -1243,6 +1520,7 @@ function endSwipe(s, commit) {
   const word = list[0];
   // пробел перед словом, если курсор стоит сразу после другого слова
   const pre = curWord || swipeAlt ? ' ' : '';
+  if (swipeAlt && curWord === swipeAlt.word) learn(curWord, prevWord);   // свайп за свайпом — прошлое слово готово
   lastCorr = null;
   OUT.type(pre + word);
   if (shift === 1) { shift = 0; applyCase(); }
@@ -1271,27 +1549,34 @@ function press(k) {
       if (tr.on) { if (tr.to === lang) tr.to = lang === 'ru' ? 'en' : 'ru'; renderTr(); }
       break;
     case 'space': pressSpace(); break;
-    case 'enter': OUT.enter(); break;
+    case 'enter': if (curWord) learn(curWord, prevWord); OUT.enter(); break;
     default: typeChar(k);
   }
 }
 
 function typeChar(c) {
+  if (curWord && /^[.,!?;:)]$/.test(c)) learn(curWord, prevWord);
   if (layer === 'abc' && shift) c = c.toUpperCase();
   OUT.type(c);
   if (shift === 1) { shift = 0; applyCase(); }
 }
 
 // ---------- буфер обмена ----------
+let clipsDirty = true;
 function onClipsChanged() {
   try { clips = JSON.parse(A.getClips()); } catch (e) { clips = []; }
+  clipsDirty = true;
+  if (panel === 'clip') renderClips();
+  updateChip();
+}
+function renderClips() {
+  clipsDirty = false;
   listEl.innerHTML = clips.length
     ? clips.map((c, i) =>
         `<div class="card" data-i="${i}" style="animation-delay:${Math.min(i, 10) * 30}ms">
            <div class="ct">${esc(c)}</div><div class="x" data-del="${i}">${ICON.close}</div>
          </div>`).join('')
     : '<div class="empty">Тут появится всё, что ты скопируешь</div>';
-  updateChip();
 }
 
 // свежее копирование: чип "вставить" (2 минуты); первые 15 секунд он важнее подсказок Т9
@@ -1322,6 +1607,7 @@ function openPanel(name) {
   emoBtn.classList.toggle('on', panel === 'emo');
   if (panel === 'emo') showEmoji(); else stopEmoBksp();
   if (panel === 'set') renderSettings();
+  if (panel === 'clip' && clipsDirty) renderClips();
   updateChip();
 }
 function togglePanel(on) { openPanel(on ? 'clip' : false); }
@@ -1433,7 +1719,8 @@ const FONTS = [
   { id: 'caveat', name: 'Caveat', css: 'Caveat,cursive' },
 ];
 
-let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false };
+let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
+  lite: false, blur: 0, learn: true, predict: true };
 try { Object.assign(cfg, JSON.parse(store('cfg') || '{}')); } catch (e) {}
 let sys = null;   // цвета системы (из обоев), приходят из Kotlin
 
@@ -1464,6 +1751,7 @@ function applyTheme() {
   root.setProperty('--font', (FONTS.find(f => f.id === cfg.font) || FONTS[0]).css);
   document.body.classList.toggle('uj', cfg.font === 'unbounded');
   document.body.classList.toggle('dark', isDark());
+  document.body.classList.toggle('lite', !!cfg.lite);
   for (const st of STYLES) document.body.classList.toggle('st-' + st.id, cfg.style === st.id);
   if (A.setNavColor) A.setNavColor(toHex(t.bg));
   if (typeof makeFrost === 'function') makeFrost();
@@ -1491,7 +1779,14 @@ function renderSettings() {
   $('t9').innerHTML =
     `<div class="tgr" data-tg="sugg"><div>Подсказки слов<small>полоска над клавиатурой</small></div><div class="tg ${cfg.sugg ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="swipe"><div>Свайп-набор<small>веди пальцем по буквам</small></div><div class="tg ${cfg.swipe ? 'on' : ''}"></div></div>`
-    + `<div class="tgr" data-tg="autofix"><div>Автозамена<small>исправляет опечатки по пробелу</small></div><div class="tg ${cfg.autofix ? 'on' : ''}"></div></div>`;
+    + `<div class="tgr" data-tg="autofix"><div>Автозамена<small>исправляет опечатки по пробелу</small></div><div class="tg ${cfg.autofix ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="learn"><div>Учиться на моём письме<small>запоминает твои слова и сленг</small></div><div class="tg ${cfg.learn ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="predict"><div>Следующее слово<small>подсказывает после пробела</small></div><div class="tg ${cfg.predict ? 'on' : ''}"></div></div>`
+    + `<div class="tgr btn" data-forget>${udSize() ? `Забыть выученное (${udSize()} слов)` : 'Выученных слов пока нет'}</div>`;
+  $('perf').innerHTML = `<div class="tgr" data-tg="lite"><div>Турбо-режим ⚡<small>без анимаций и теней — если клавиатура лагает</small></div><div class="tg ${cfg.lite ? 'on' : ''}"></div></div>`;
+  const blurOk = hasBg || cfg.style === 'glass' || cfg.style === 'matte';
+  $('blurBox').innerHTML = blurOk
+    ? `<div class="sld"><span>Размытие</span><input type="range" id="blurR" min="0" max="100" step="5" value="${cfg.blur}" style="--p:${cfg.blur}%"><b id="blurV">${cfg.blur}%</b></div>` : '';
   $('fx').innerHTML =
     `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="snow"><div>Снег ❄️<small>новогодний снегопад</small></div><div class="tg ${cfg.snow ? 'on' : ''}"></div></div>`;
@@ -1503,6 +1798,10 @@ function renderSettings() {
 setPanel.addEventListener('click', e => {
   const d = e.target.closest('[data-c]'), m = e.target.closest('[data-m]'), f = e.target.closest('[data-f]');
   const st = e.target.closest('[data-st]'), bg = e.target.closest('[data-bg]');
+  if (e.target.closest('[data-forget]')) {
+    if (!udSize()) return;
+    A.haptic(); udForget(); renderSettings(); return;
+  }
   if (bg) {
     A.haptic();
     if (bg.dataset.bg === 'pick') { if (A.pickBg) A.pickBg(); }
@@ -1517,12 +1816,28 @@ setPanel.addEventListener('click', e => {
   if (tg) {
     cfg[tg.dataset.tg] = !cfg[tg.dataset.tg];
     if (tg.dataset.tg === 'digits') { lastSig = ''; render(); }
-    if (tg.dataset.tg === 'snow') applySnow();
+    if (tg.dataset.tg === 'snow' || tg.dataset.tg === 'lite') applySnow();
   }
   if (d) cfg.color = d.dataset.c;
   if (m) cfg.mode = m.dataset.m;
   if (f) cfg.font = f.dataset.f;
   saveCfg();
+});
+
+// ползунок размытия фона: картинку пересчитываем с небольшой задержкой (не на каждый пиксель движения)
+let blurT = 0;
+setPanel.addEventListener('input', e => {
+  if (e.target.id !== 'blurR') return;
+  const v = +e.target.value;
+  e.target.style.setProperty('--p', v + '%');
+  $('blurV').textContent = v + '%';
+  if (v !== cfg.blur) A.haptic();
+  cfg.blur = v;
+  clearTimeout(blurT); blurT = setTimeout(() => makeFrost(true), 140);
+});
+setPanel.addEventListener('change', e => {
+  if (e.target.id !== 'blurR') return;
+  clearTimeout(blurT); store('cfg', JSON.stringify(cfg)); makeFrost(true);
 });
 
 // ---------- своё фото на фоне ----------
@@ -1566,24 +1881,39 @@ function paintBase(ctx, W, H, overlay) {
     ctx.restore();
   }
 }
+// размыть картинку (края тянем шире, чтобы по краям не было светлой рамки)
+function blurred(c, px) {
+  const o = document.createElement('canvas'); o.width = c.width; o.height = c.height;
+  const x = o.getContext('2d'), m = px * 2;
+  x.fillStyle = cssVar('--bg'); x.fillRect(0, 0, o.width, o.height);
+  x.filter = `blur(${px}px)`;
+  x.drawImage(c, -m, -m, c.width + 2 * m, c.height + 2 * m);
+  return o;
+}
 function makeFrost(force) {
   const on = cfg.style === 'glass' || cfg.style === 'matte';
   const root = document.documentElement.style, bg = $('bg');
   const W = Math.max(1, innerWidth), H = Math.max(1, innerHeight);
-  const sig = [cfg.style, cfg.color, isDark(), bgUrl.length, !!frostImg, W, H, cssVar('--bg'), cssVar('--accent')].join('|');
+  const ub = (cfg.blur || 0) * 0.4;     // 0..100% → 0..40px
+  const sig = [cfg.style, cfg.color, isDark(), bgUrl.length, !!frostImg, W, H, cssVar('--bg'), cssVar('--accent'), ub].join('|');
   if (!force && sig === frostSig) { frostPos(); return; }
   frostSig = sig;
   if (!on) {
     root.removeProperty('--frost');
-    bg.style.backgroundImage = bgUrl ? `url("${bgUrl}")` : '';
+    if (bgUrl && frostImg && ub) {        // фото с размытием: размываем один раз в картинку
+      const a = document.createElement('canvas'); a.width = W; a.height = H;
+      paintBase(a.getContext('2d'), W, H, 0);
+      bg.style.backgroundImage = `url("${blurred(a, ub).toDataURL('image/jpeg', .86)}")`;
+    } else bg.style.backgroundImage = bgUrl ? `url("${bgUrl}")` : '';
     return;
   }
   const overlay = cfg.style === 'glass' ? .08 : .18;
   const a = document.createElement('canvas'); a.width = W; a.height = H;
   paintBase(a.getContext('2d'), W, H, 0);
-  bg.style.backgroundImage = bgUrl ? `url("${bgUrl}")` : `url("${a.toDataURL('image/jpeg', .88)}")`;
-  const src = document.createElement('canvas'); src.width = W; src.height = H;
+  bg.style.backgroundImage = bgUrl && !ub ? `url("${bgUrl}")` : `url("${(ub ? blurred(a, ub) : a).toDataURL('image/jpeg', .88)}")`;
+  let src = document.createElement('canvas'); src.width = W; src.height = H;
   paintBase(src.getContext('2d'), W, H, overlay);
+  if (ub) src = blurred(src, ub);
   const b = document.createElement('canvas'); b.width = W; b.height = H;
   const y = b.getContext('2d');
   y.fillStyle = cssVar('--bg'); y.fillRect(0, 0, W, H);
@@ -1637,8 +1967,10 @@ function setEnter(kind) {
 }
 function setMode(m) {
   if (tr.on) openTr(false);
-  layer = m === 'sym' ? 'sym' : 'abc';
+  const nl = m === 'sym' ? 'sym' : 'abc';
   if (panel) togglePanel(false);
+  if (nl === layer && keysEl.firstChild) { frostSoon(); return; }   // та же раскладка — клавиши уже готовы
+  layer = nl;
   render();
 }
 function autoCaps(on, local) {
