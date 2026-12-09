@@ -11,6 +11,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
+import android.text.TextUtils
+import android.os.HandlerThread
+import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
 import android.util.Base64
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
@@ -51,13 +55,43 @@ class KeyboardService : InputMethodService() {
         clipboard.addPrimaryClipChangedListener(clipListener)
         // клавиатура рисуется видеокартой (на некоторых прошивках, например MIUI, это не всегда включено само)
         window.window?.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED)
+        // готовим клавиатуру заранее, чтобы при первом открытии она уже была нарисована
+        web = buildWeb()
     }
 
     private val bkPending = java.util.concurrent.atomic.AtomicInteger(0)
+
+    // Вопросы приложению ("что перед курсором") задаём в отдельном потоке и не чаще раза в 25 мс.
+    // Раньше это делалось 2 раза на каждую букву прямо в главном потоке — если приложение было занято
+    // (Telegram грузит чат, браузер — страницу), клавиатура "зависала" до 2 секунд.
+    private val readerThread = HandlerThread("primm-read").apply { start() }
+    private val reader = Handler(readerThread.looper)
+    private val wordRe = Regex("[\\p{L}'-]+$")
+    private val prevRe = Regex("([\\p{L}'-]+)[ ,;:]+$")
+    private val refreshTask = Runnable {
+        val ic = currentInputConnection
+        val ei = currentInputEditorInfo
+        val before = try { ic?.getTextBeforeCursor(64, 0)?.toString() ?: "" } catch (e: Exception) { "" }
+        val word = wordRe.find(before)?.value ?: ""
+        val prev = prevRe.find(before.substring(0, before.length - word.length))?.groupValues?.get(1) ?: ""
+        val caps = ic != null && ei != null && ei.inputType != 0 &&
+            TextUtils.getCapsMode(before, before.length, ei.inputType) != 0
+        main.post {
+            js("onWord(${JSONObject.quote(word)},${JSONObject.quote(prev)})")
+            js("autoCaps($caps)")
+        }
+    }
+    private fun refreshField(delay: Long = 25) {
+        reader.removeCallbacks(refreshTask)
+        reader.postDelayed(refreshTask, delay)
+    }
     private var translator: Translator? = null
     private var trPair = ""
 
     override fun onDestroy() {
+        main.removeCallbacksAndMessages(null)
+        web?.destroy()
+        readerThread.quitSafely()
         translator?.close()
         clipboard.removePrimaryClipChangedListener(clipListener)
         super.onDestroy()
@@ -65,8 +99,10 @@ class KeyboardService : InputMethodService() {
 
     // ---------- вид клавиатуры: WebView с keyboard.html ----------
 
+    private var container: FrameLayout? = null
+
     @SuppressLint("SetJavaScriptEnabled")
-    override fun onCreateInputView(): View {
+    private fun buildWeb(): WebView {
         loaded = false
         val w = WebView(this)
         w.settings.javaScriptEnabled = true
@@ -76,20 +112,60 @@ class KeyboardService : InputMethodService() {
         w.overScrollMode = View.OVER_SCROLL_NEVER
         // клавиатура важнее фоновых вкладок: система не "притормаживает" её процесс отрисовки
         w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false)
-        w.settings.offscreenPreRaster = true
+        w.settings.offscreenPreRaster = false   // меньше памяти — меньше шансов, что система выгрузит клавиатуру
         w.addJavascriptInterface(Bridge(), "Android")
         w.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
+                if (view !== web) return
                 loaded = true
                 syncState()
             }
+            // система выгрузила движок отрисовки (бывает на MIUI при нехватке памяти).
+            // Раньше это роняло всю клавиатуру — теперь просто рисуем её заново.
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                if (view === web) recreateWeb()
+                else view.destroy()
+                return true
+            }
         }
         w.loadUrl("file:///android_asset/keyboard.html")
-        web = w
+        return w
+    }
 
-        return FrameLayout(this).apply {
-            addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, heightPx(prefs.getInt("h", 292))))
+    // пересоздать клавиатуру (после сбоя или если она перестала отвечать)
+    private fun recreateWeb() {
+        main.post {
+            val old = web
+            (old?.parent as? ViewGroup)?.removeView(old)
+            old?.destroy()
+            val w = buildWeb()
+            web = w
+            container?.addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, heightPx(prefs.getInt("h", 292))))
         }
+    }
+
+    override fun onCreateInputView(): View {
+        val w = web ?: buildWeb().also { web = it }
+        (w.parent as? ViewGroup)?.removeView(w)
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        return FrameLayout(this).apply {
+            // пока клавиатура грузится — не прозрачная дыра, а фон в цвет темы
+            try { setBackgroundColor(Color.parseColor(colors(night)["bg"])) } catch (e: Exception) {}
+            addView(w, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, heightPx(prefs.getInt("h", 292))))
+            container = this
+        }
+    }
+
+    // сторож: если клавиатура не ответила за 2.5 с (зависла) — рисуем её заново
+    private fun watchdog() {
+        val w = web ?: return
+        if (!loaded) {
+            main.postDelayed({ if (!loaded && web === w) recreateWeb() }, 6000)
+            return
+        }
+        var answered = false
+        w.evaluateJavascript("1") { answered = true }
+        main.postDelayed({ if (!answered && web === w) recreateWeb() }, 2500)
     }
 
     // высота клавиатуры (в dp) — в горизонтальном режиме ниже
@@ -106,15 +182,8 @@ class KeyboardService : InputMethodService() {
         updateWord()
     }
 
-    // слово перед курсором — для подсказок Т9 (+ предыдущее слово: Т9 учится, что ты пишешь после чего)
-    private val wordRe = Regex("[\\p{L}'-]+$")
-    private val prevRe = Regex("([\\p{L}'-]+)[ ,;:]+$")
-    private fun updateWord() {
-        val before = currentInputConnection?.getTextBeforeCursor(64, 0)?.toString() ?: ""
-        val word = wordRe.find(before)?.value ?: ""
-        val prev = prevRe.find(before.substring(0, before.length - word.length))?.groupValues?.get(1) ?: ""
-        js("onWord(${JSONObject.quote(word)},${JSONObject.quote(prev)})")
-    }
+    // слово перед курсором — для подсказок Т9 (+ предыдущее слово); читается в фоне
+    private fun updateWord() = refreshField()
 
     // приложение просит не запоминать ввод (инкогнито в браузере и т.п.) — Т9 ничему не учится
     private fun learnAllowed(): Boolean {
@@ -138,6 +207,7 @@ class KeyboardService : InputMethodService() {
         super.onStartInputView(info, restarting)
         grabClip()
         syncState()
+        watchdog()
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -195,13 +265,8 @@ class KeyboardService : InputMethodService() {
         }
     }
 
-    private fun updateCaps() {
-        val ic = currentInputConnection
-        val ei = currentInputEditorInfo
-        val caps = ic != null && ei != null && ei.inputType != 0 &&
-            ic.getCursorCapsMode(ei.inputType) != 0
-        js("autoCaps($caps)")
-    }
+    // нужна ли заглавная — считаем по тексту перед курсором, без лишнего вопроса приложению
+    private fun updateCaps() = refreshField()
 
     // ---------- буфер обмена ----------
 
@@ -385,14 +450,16 @@ class KeyboardService : InputMethodService() {
         // ---- ИИ-доработка текста: прочитать поле и заменить его исправленным ----
         @JavascriptInterface
         fun readField(id: Int) {
-            main.post {
+            reader.post {
                 val ic = currentInputConnection ?: return@post
                 val o = JSONObject().put("id", id).put("ok", suggestAllowed())
-                val sel = ic.getSelectedText(0)?.toString()
-                if (!sel.isNullOrEmpty()) o.put("sel", sel).put("before", "").put("after", "")
-                else o.put("before", ic.getTextBeforeCursor(4000, 0)?.toString() ?: "")
-                    .put("after", ic.getTextAfterCursor(4000, 0)?.toString() ?: "")
-                js("onField($o)")
+                try {
+                    val sel = ic.getSelectedText(0)?.toString()
+                    if (!sel.isNullOrEmpty()) o.put("sel", sel).put("before", "").put("after", "")
+                    else o.put("before", ic.getTextBeforeCursor(4000, 0)?.toString() ?: "")
+                        .put("after", ic.getTextAfterCursor(4000, 0)?.toString() ?: "")
+                } catch (e: Exception) { o.put("ok", false) }
+                main.post { js("onField($o)") }
             }
         }
 
