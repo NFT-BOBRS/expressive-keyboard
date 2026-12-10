@@ -1289,7 +1289,15 @@ function nearestKey(x, y, row) {
 }
 
 // клавиатура спряталась посреди нажатия — гасим всё (иначе ⌫ стирает бесконечно)
+// клавиатуру закрыли — сразу сохраняем выученные слова (а не через 1.5 с)
+function udFlush() {
+  if (typeof udT === 'undefined' || !udT) return;
+  clearTimeout(udT); udT = 0;
+  try { store('ud', JSON.stringify(UD)); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) udFlush(); });
 function releaseAll() {
+  udFlush();
   closePop();
   exitCursor();
   for (const s of active.values()) if (s.swipe) endSwipe(s, false);

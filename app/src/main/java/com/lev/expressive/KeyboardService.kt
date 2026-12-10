@@ -160,7 +160,7 @@ class KeyboardService : InputMethodService() {
     private fun watchdog() {
         val w = web ?: return
         if (!loaded) {
-            main.postDelayed({ if (!loaded && web === w) recreateWeb() }, 6000)
+            main.postDelayed({ if (!loaded && web === w) recreateWeb() }, 10000)
             return
         }
         var answered = false
