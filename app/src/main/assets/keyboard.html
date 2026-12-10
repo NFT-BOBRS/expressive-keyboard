@@ -437,6 +437,47 @@ body.lite .et{filter:none}
 body.lite #pv{will-change:auto}
 body.lite #keys{contain:layout paint}
 body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
+
+/* ================= звук клавиш и свой шрифт ================= */
+.snd{display:flex;flex-wrap:wrap;gap:6px}
+.snd div{height:40px;padding:0 16px;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:600;
+  background:var(--key);transition:border-radius .45s var(--spring),background .2s,color .2s,transform .3s var(--spring)}
+.snd div:active{transform:scale(.92)}
+.snd div.sel{background:var(--accent);color:var(--onAccent);border-radius:20px}
+.snd div.add,.fc.add{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent)}
+.fc.add b{font-size:26px}
+#fontMine .tgr,#volBox .tgr{margin-top:8px}
+.st-matte .snd div,.st-glass .snd div{background:var(--tint)}
+
+/* ================= страница настроек в приложении ================= */
+body.pagemode{padding:4px 8px 30px;height:auto;min-height:100%}
+body.pagemode #top,body.pagemode #keys,body.pagemode #trBar,body.pagemode #snow{display:none!important}
+body.pagemode #setPanel{display:block!important;overflow:visible;animation:none}
+body.pagemode .sec{font-size:15px;margin:20px 6px 10px}
+body.pagemode .tgr{height:58px;font-size:15px;border-radius:20px}
+body.pagemode .seg div{height:46px}
+body.pagemode .fc{height:76px}
+html:has(body.pagemode),body.pagemode{overflow:auto;height:auto}
+body.pagemode{min-height:100vh}
+/* превью в приложении: кнопки сверху не нажимаются */
+body.previewmode #top{pointer-events:none}
+
+/* ================= поиск эмодзи ================= */
+#esBar{flex:none;display:flex;flex-direction:column;gap:6px;animation:panelIn .5s var(--spring)}
+.esq{display:flex;align-items:center;gap:8px;height:38px;padding:0 4px 0 12px;border-radius:19px;background:var(--key)}
+.esi svg{width:20px;height:20px;opacity:.6}
+.esin{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden}
+.esin .ph,.esr .ph{opacity:.45;font-size:14px}
+.esin .cur{display:inline-block;width:2px;height:17px;margin-left:1px;vertical-align:-3px;background:var(--accent);border-radius:1px;animation:blink 1s steps(2) infinite}
+.esr{height:48px;display:flex;align-items:center;gap:2px;overflow-x:auto;touch-action:pan-x;padding:0 4px}
+.esr::-webkit-scrollbar{display:none}
+.esr div{flex:none;width:46px;height:46px;display:grid;place-items:center;font-size:30px;border-radius:14px;
+  font-family:"Noto Color Emoji",sans-serif;animation:pop .4s var(--spring) backwards;
+  transition:transform .35s var(--spring),background .15s,border-radius .35s var(--spring)}
+.esr div:active{transform:scale(1.25);background:var(--press);border-radius:23px}
+.esr div:nth-child(2){animation-delay:.02s}.esr div:nth-child(3){animation-delay:.04s}.esr div:nth-child(4){animation-delay:.06s}
+.eb.es svg{width:20px;height:20px}
+.st-matte .esq,.st-glass .esq{background:color-mix(in srgb,var(--key) 50%,transparent)}
 </style>
 </head>
 <body>
@@ -452,6 +493,11 @@ body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
   <div id="sugg"></div>
   <div class="chip hidden" id="chip"><span id="chipText"></span></div>
   <div id="aiChip" class="hidden"></div>
+</div>
+
+<div id="esBar" class="hidden">
+  <div class="esq"><span class="esi"></span><div class="esin" id="esIn"></div><div class="trx" id="esClose"></div></div>
+  <div class="esr" id="esRes"></div>
 </div>
 
 <div id="trBar" class="hidden">
@@ -476,7 +522,8 @@ body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
   <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div>
   <div class="sec">Т9</div><div id="t9"></div>
   <div class="sec">Клавиши и эффекты</div><div id="fx"></div>
-  <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div>
+  <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div><div id="fontMine"></div>
+  <div class="sec">Звук клавиш</div><div class="snd" id="sounds"></div><div id="volBox"></div>
 </div>
 
 <div id="clipPanel" class="hidden">
@@ -485,6 +532,7 @@ body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
 </div>
 
 <script src="emoji.js"></script>
+<script src="emoji_kw.js"></script>
 <script src="dict.js"></script>
 <script src="bigdict.js"></script>
 <script>
@@ -505,15 +553,24 @@ body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
 })();
 
 // ---------- связь с Android (а в браузере — заглушка для превью) ----------
+// режим страницы: '' — клавиатура, 'settings' — настройки в приложении, 'preview' — живое превью в приложении
+const MODE = new URLSearchParams(location.search).get('mode') || '';
 const A = window.Android || (() => {
-  let clips = ['Привет! Это пример текста из буфера', 'https://example.com', 'Встреча в 15:00 у главного входа'];
-  return {
+  let clips = MODE ? [] : ['Привет! Это пример текста из буфера', 'https://example.com', 'Встреча в 15:00 у главного входа'];
+  const m = {
     type: t => console.log('type', t), backspace() {}, enter() {}, haptic() {}, switchIme() {},
-    getClips: () => JSON.stringify(clips), lastClipAge: () => 0,
+    getClips: () => JSON.stringify(clips), lastClipAge: () => MODE ? 1e9 : 0,
     pasteClip: i => console.log('paste', clips[i]),
     deleteClip: i => { clips.splice(i, 1); onClipsChanged(); },
-    clearClips: () => { clips = []; onClipsChanged(); }
+    clearClips: () => { clips = []; onClipsChanged(); },
+    getFont: () => '', fontVersion: () => 0, fontName: () => '', soundName: () => '',
   };
+  // внутри приложения PRIMM: настройки, фон, шрифт и звук — через мост приложения
+  const APP = window.App || (() => { try { return parent !== window ? parent.App : null; } catch (e) { return null; } })();
+  if (APP && MODE) for (const k of ['haptic', 'pickBg', 'clearBg', 'getBg', 'bgVersion', 'getFont', 'fontVersion', 'fontName',
+    'pickFont', 'clearFont', 'pickSound', 'clearSound', 'soundName', 'setSound', 'click', 'getCfg', 'setCfg'])
+    if (typeof APP[k] === 'function') m[k] = (...a) => APP[k](...a);
+  return m;
 })();
 
 // ---------- иконки ----------
@@ -528,6 +585,7 @@ const ICON = {
   clip: S('<rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 3h6v4H9z"/>', true),
   close: S('<path d="M6 6l12 12M18 6L6 18"/>', true),
 };
+ICON.search = S('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>', true);
 const ENTER = {
   enter: S('<path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7z"/>'),
   search: S('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>', true),
@@ -546,7 +604,16 @@ const SYM  = ['1234567890', '@#$_&-+()/', '*"\':;!?'];
 const SYM2 = ['~`|•√π÷×¶∆', '£€¥^°={}\\', '%©®™✓[]'];
 const ALT  = { 'е': 'ё', 'ь': 'ъ' };   // долгое нажатие
 
-const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+const store = (k, v) => {
+  // настройки — в памяти Android (их видят и клавиатура, и приложение), остальное — в браузерном хранилище
+  if (k === 'cfg' && A.getCfg) {
+    if (v === undefined) { const x = A.getCfg(); if (x) return x; try { return localStorage.getItem(k); } catch (e) { return null; } }
+    A.setCfg(v); if (MODE === 'settings') try { parent.postMessage('cfg', '*'); } catch (e) {}
+    return;
+  }
+  try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; }
+  if (k === 'cfg' && MODE === 'settings') try { parent.postMessage('cfg', '*'); } catch (e) {}
+};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let lang = store('lang') || 'en';
@@ -645,10 +712,11 @@ function applyCase() {
 const topEl = $('top');
 const tr = { on: false, buf: '', to: 'en', id: 0, out: '', outFor: null, status: '', t: 0, req: {}, wantCommit: false };
 const OUT = {
-  type(t) { lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
-  backspace() { if (aiUndo) aiHide(); if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
-  enter() { lastCorr = null; if (tr.on) trCommit(); else A.enter(); },
+  type(t) { if (es.on) { es.q += t; esChanged(); return; } lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
+  backspace() { if (es.on) { es.q = Array.from(es.q).slice(0, -1).join(''); esChanged(); return; } if (aiUndo) aiHide(); if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
+  enter() { if (es.on) { esPick(es.res[0]); return; } lastCorr = null; if (tr.on) trCommit(); else A.enter(); },
   replace(len, text) {
+    if (es.on) return;
     if (tr.on) { tr.buf = tr.buf.slice(0, tr.buf.length - len) + text; trChanged(); }
     else if (A.replaceWord) A.replaceWord(len, text);
   },
@@ -872,7 +940,7 @@ function computeSug(word) {
   }
   return { list, fix };
 }
-function onWord(w, p) { if (!tr.on) { prevWord = p || ''; setWord(w); } }
+function onWord(w, p) { if (!tr.on && !es.on) { prevWord = p || ''; setWord(w); } }
 function setWord(w) {
   if (w.toLowerCase() !== noFix) noFix = '';
   curWord = w;
@@ -1239,6 +1307,66 @@ function applySnow() {
 }
 
 // =====================================================================
+// ПОИСК ЭМОДЗИ: печатаешь "змея", "ржака", "heart" — ниже появляются эмодзи
+// =====================================================================
+const es = { on: false, q: '', res: [] };
+let ES_IDX = null;
+function esIndex() {
+  if (ES_IDX || typeof EMOJI_KW === 'undefined') return ES_IDX || [];
+  return (ES_IDX = Object.entries(EMOJI_KW).map(([e, kw]) => [e, kw.split(/[\s|]+/).filter(Boolean), kw.split('|')[0].trim()]));
+}
+function emojiSearch(q) {
+  q = q.trim().toLowerCase().replace(/ё/g, 'е');
+  if (!q) return recent.slice(0, 24);
+  const toks = q.split(/\s+/), out = [];
+  for (const [e, words, label] of esIndex()) {
+    let score = 0, ok = true;
+    for (const t of toks) {
+      let best = 0;
+      for (const w of words) {
+        if (w === t) { best = 3; break; }
+        if (w.startsWith(t)) best = Math.max(best, 2);
+        else if (t.length >= 3 && w.includes(t)) best = Math.max(best, 1);
+      }
+      if (!best) { ok = false; break; }
+      score += best;
+    }
+    if (ok) out.push([e, score + (label === q ? 3 : label.startsWith(q) ? 1.5 : 0)]);
+  }
+  return out.sort((a, b) => b[1] - a[1]).slice(0, 48).map(x => x[0]);
+}
+function openES(on) {
+  es.on = on;
+  if (on) { es.q = ''; if (panel) openPanel(false); if (tr.on) openTr(false); }
+  $('esBar').classList.toggle('hidden', !on);
+  applySize();
+  setWord('');
+  autoCaps(false, true);
+  esChanged();
+}
+function esChanged() {
+  if (!es.on) return;
+  $('esIn').innerHTML = (es.q ? esc(es.q) : `<span class="ph">${lang === 'ru' ? 'Поиск эмодзи' : 'Search emoji'}</span>`) + '<span class="cur"></span>';
+  es.res = emojiSearch(es.q);
+  $('esRes').innerHTML = es.res.length
+    ? es.res.map(e => `<div data-e="${e}">${e}</div>`).join('')
+    : `<span class="ph">${es.q ? 'Ничего не нашлось' : 'Недавних пока нет — начни печатать'}</span>`;
+  $('esRes').scrollLeft = 0;
+  autoCaps(false, true);
+}
+function esPick(e) {
+  if (!e) return;
+  A.haptic();
+  A.type(e);                                         // эмодзи — сразу в приложение
+  recent = [e, ...recent.filter(x => x !== e)].slice(0, 24);
+  store('recent', JSON.stringify(recent));
+}
+$('esRes').addEventListener('click', e => { const c = e.target.closest('[data-e]'); if (c) esPick(c.dataset.e); });
+$('esClose').innerHTML = ICON.close;
+$('esClose').addEventListener('click', () => { A.haptic(); openES(false); });
+document.querySelector('#esBar .esi').innerHTML = ICON.search;
+
+// =====================================================================
 // размер клавиш
 // =====================================================================
 const SIZES = { xs: { h: 188, fs: 0.8, name: 'Мини' }, s: { h: 252, fs: 0.92, name: 'Малые' },
@@ -1247,7 +1375,8 @@ function applySize() {
   const z = SIZES[cfg.size] || SIZES.m;
   document.documentElement.style.setProperty('--fs', z.fs);
   document.body.classList.toggle('mini', cfg.size === 'xs');
-  if (A.setHeight) A.setHeight(z.h + (tr.on ? 96 : 0), !tr.on);
+  const extra = tr.on || es.on;
+  if (A.setHeight) A.setHeight(z.h + (extra ? 96 : 0), !extra);
 }
 
 const active = new Map();
@@ -1260,6 +1389,7 @@ keysEl.addEventListener('pointerdown', e => {
   el.classList.add('down');
   if (el.classList.contains('ch')) showPreview(el);
   A.haptic();
+  keySound(el.dataset.k);
   // новый палец — сначала допечатываем букву, которую держит предыдущий палец
   for (const o of active.values()) if (o.pending) { o.pending = false; press(o.k); }
   const s = { el, k: el.dataset.k, t: 0, r: 0, done: false, at: performance.now(), x0: e.clientX, y0: e.clientY };
@@ -1384,7 +1514,7 @@ function release(e) {
 // касание в отступе страницы (у самого края) тоже ловим
 document.addEventListener('pointerdown', e => {
   // e.target.isConnected: клавиша, которую только что убрал render() (после ?123), — это не тап у края
-  if (e.target.isConnected && !keysEl.contains(e.target) && !panel && !e.target.closest('#top')) {
+  if (e.target.isConnected && !keysEl.contains(e.target) && !panel && !e.target.closest('#top, #esBar, #trBar')) {
     keysEl.dispatchEvent(new PointerEvent('pointerdown', e));
   }
 });
@@ -1661,6 +1791,7 @@ function updateChip() {
 function openPanel(name) {
   frostSoon();
   if (name && tr.on) openTr(false);
+  if (name && es.on) { es.on = false; $('esBar').classList.add('hidden'); applySize(); }
   panel = name || false;
   if (panel) { sugList = []; renderSug(); }
   keysEl.classList.toggle('hidden', !!panel);
@@ -1695,7 +1826,7 @@ function showEmoji() {
     emoGrid.innerHTML = h;
     emoBuilt = true;
   }
-  emoBar.innerHTML = `<div class="eb" data-abc>${lang === 'ru' ? 'АБВ' : 'ABC'}</div>`
+  emoBar.innerHTML = `<div class="eb" data-abc>${lang === 'ru' ? 'АБВ' : 'ABC'}</div><div class="eb es" data-esearch>${ICON.search}</div>`
     + '<div class="et" data-go="recent">🕘</div>'
     + EMOJI.map(c => `<div class="et" data-go="${c.id}">${c.icon}</div>`).join('')
     + `<div class="eb" id="emoBksp">${ICON.bksp}</div>`;
@@ -1725,6 +1856,7 @@ emoGrid.addEventListener('click', e => {
 });
 emoBar.addEventListener('click', e => {
   if (e.target.closest('[data-abc]')) { A.haptic(); openPanel(false); return; }
+  if (e.target.closest('[data-esearch]')) { A.haptic(); openES(true); return; }
   const t = e.target.closest('[data-go]');
   if (!t) return;
   A.haptic();
@@ -1785,8 +1917,43 @@ const FONTS = [
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, learn: true, predict: true };
+  lite: false, blur: 0, learn: true, predict: true, sound: 'off', vol: 60 };
+const CFG0 = { ...cfg };
 try { Object.assign(cfg, JSON.parse(store('cfg') || '{}')); } catch (e) {}
+// перечитать настройки (их могли поменять в приложении) и применить всё
+function reloadCfg() {
+  let c = null;
+  try { c = JSON.parse(store('cfg') || '{}'); } catch (e) { return; }
+  cfg = Object.assign({ ...CFG0 }, c);
+  loadFont(); applyTheme(); applySize(); applySnow(); applySound();
+  lastSig = ''; render();
+  if (panel === 'set' || MODE === 'settings') renderSettings();
+}
+window.addEventListener('message', e => { if (e.data === 'cfg') reloadCfg(); });
+
+// ---------- звук клавиш ----------
+const SOUNDS = [['off', 'Без звука'], ['click', 'Щелчок'], ['soft', 'Мягкий'], ['mech', 'Механика'],
+  ['bubble', 'Пузырь'], ['drop', 'Капля'], ['typewriter', 'Машинка']];
+function applySound() { if (A.setSound) A.setSound(cfg.sound, cfg.vol / 100); }
+function keySound(k) { if (cfg.sound !== 'off' && A.click) A.click(k === 'space' ? 1 : k === 'bksp' ? 2 : 0, false); }
+
+// ---------- свой шрифт ----------
+let fontVer = -1, myFont = '';
+function loadFont() {
+  if (!A.fontVersion) return;
+  const v = A.fontVersion();
+  if (v === fontVer) return;
+  fontVer = v;
+  const url = A.getFont(), name = A.fontName();
+  myFont = url ? (name || 'Свой') : '';
+  const i = FONTS.findIndex(f => f.id === 'custom');
+  if (i >= 0) FONTS.splice(i, 1);
+  if (!url) { if (cfg.font === 'custom') { cfg.font = 'system'; } applyTheme(); return; }
+  FONTS.push({ id: 'custom', name: myFont, css: 'PrimmCustom,sans-serif' });
+  try {
+    new FontFace('PrimmCustom', `url(${url})`).load().then(ff => { document.fonts.add(ff); applyTheme(); lastSig = ''; render(); }).catch(() => {});
+  } catch (e) {}
+}
 let sys = null;   // цвета системы (из обоев), приходят из Kotlin
 
 function palette(h, sat, dark) {
@@ -1858,11 +2025,37 @@ function renderSettings() {
   $('modeSeg').innerHTML = MODES.map(([id, n]) =>
     `<div class="${cfg.mode === id ? 'sel' : ''}" data-m="${id}">${n}</div>`).join('');
   $('fonts').innerHTML = FONTS.map(f =>
-    `<div class="fc ${cfg.font === f.id ? 'sel' : ''}" data-f="${f.id}"><b style='font-family:${f.css}'>Аа</b><span>${f.name}</span></div>`).join('');
+    `<div class="fc ${cfg.font === f.id ? 'sel' : ''}" data-f="${f.id}"><b style='font-family:${f.css}'>Аа</b><span>${esc(f.name)}</span></div>`).join('')
+    + (A.pickFont ? `<div class="fc add" data-act="pickFont"><b>＋</b><span>${myFont ? 'Другой' : 'Свой шрифт'}</span></div>` : '');
+  $('fontMine').innerHTML = myFont && A.clearFont
+    ? `<div class="tgr btn" data-act="clearFont">Убрать свой шрифт «${esc(myFont)}»</div>` : '';
+  const sn = A.soundName ? A.soundName() : '';
+  $('sounds').innerHTML = SOUNDS.map(([id, n]) =>
+    `<div class="${cfg.sound === id ? 'sel' : ''}" data-snd="${id}">${n}</div>`).join('')
+    + (sn ? `<div class="${cfg.sound === 'custom' ? 'sel' : ''}" data-snd="custom">🎵 ${esc(sn)}</div>` : '')
+    + (A.pickSound ? `<div class="add" data-act="pickSound">＋ ${sn ? 'Другой звук' : 'Свой звук'}</div>` : '');
+  $('volBox').innerHTML = cfg.sound !== 'off'
+    ? `<div class="sld"><span>Громкость</span><input type="range" id="volR" min="5" max="100" step="5" value="${cfg.vol}" style="--p:${cfg.vol}%"><b id="volV">${cfg.vol}%</b></div>`
+      + (sn && A.clearSound ? `<div class="tgr btn" data-act="clearSound">Убрать свой звук</div>` : '') : '';
 }
 setPanel.addEventListener('click', e => {
   const d = e.target.closest('[data-c]'), m = e.target.closest('[data-m]'), f = e.target.closest('[data-f]');
   const st = e.target.closest('[data-st]'), bg = e.target.closest('[data-bg]');
+  const act = e.target.closest('[data-act]'), snd = e.target.closest('[data-snd]');
+  if (act) {
+    A.haptic();
+    const a = act.dataset.act;
+    if (A[a]) A[a]();
+    if (a === 'clearSound' && cfg.sound === 'custom') { cfg.sound = 'click'; saveCfg(); applySound(); }
+    if (a === 'clearFont') { fontVer = -1; setTimeout(() => { loadFont(); renderSettings(); }, 60); }
+    else setTimeout(renderSettings, 60);
+    return;
+  }
+  if (snd) {
+    cfg.sound = snd.dataset.snd; saveCfg(); applySound();
+    if (A.click) setTimeout(() => A.click(0, true), 60);   // послушать выбранный звук
+    return;
+  }
   if (e.target.closest('[data-forget]')) {
     if (!udSize()) return;
     A.haptic(); udForget(); renderSettings(); return;
@@ -1900,7 +2093,15 @@ setPanel.addEventListener('input', e => {
   cfg.blur = v;
   clearTimeout(blurT); blurT = setTimeout(() => makeFrost(true), 140);
 });
+// громкость звука клавиш
+setPanel.addEventListener('input', e => {
+  if (e.target.id !== 'volR') return;
+  const v = +e.target.value;
+  e.target.style.setProperty('--p', v + '%'); $('volV').textContent = v + '%';
+  cfg.vol = v; applySound();
+});
 setPanel.addEventListener('change', e => {
+  if (e.target.id === 'volR') { store('cfg', JSON.stringify(cfg)); if (A.click) A.click(0, true); return; }
   if (e.target.id !== 'blurR') return;
   clearTimeout(blurT); store('cfg', JSON.stringify(cfg)); makeFrost(true);
 });
@@ -2044,17 +2245,22 @@ function setMode(m) {
   render();
 }
 function autoCaps(on, local) {
-  if (tr.on && !local) return;
+  if ((tr.on || es.on) && !local) return;
   if (shift === 2 || layer !== 'abc') return;
   shift = on ? 1 : 0;
   applyCase();
 }
 
+loadFont();
 applyTheme();
 applySize();
+applySound();
 applySnow();
 loadBg();
 render();
+// страница настроек внутри приложения: только панель настроек на весь экран
+if (MODE === 'settings') { document.body.classList.add('pagemode'); openPanel('set'); }
+if (MODE === 'preview') document.body.classList.add('previewmode');
 onClipsChanged();
 </script>
 </body>

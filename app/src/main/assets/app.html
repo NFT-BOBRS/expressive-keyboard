@@ -129,10 +129,33 @@ h2.sec{font-size:20px;margin:30px 6px 12px}
 .foot .gear{display:inline-block;vertical-align:-3px;width:16px;height:16px}
 
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* ---------- вкладки и нижняя навигация (Material You) ---------- */
+.view{transition:opacity .25s,transform .5s var(--spring)}
+.view.off{display:none}
+#home main{padding-bottom:110px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:80px;display:flex;justify-content:center;gap:8px;padding:12px 16px 14px;
+  background:color-mix(in srgb,var(--fn) 55%,var(--bg))}
+.nav button{flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.nav .ni{width:64px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .25s,width .45s var(--spring)}
+.nav .ni svg{width:24px;height:24px;transition:transform .45s var(--spring)}
+.nav button.on{color:var(--keyText)}
+.nav button.on .ni{background:var(--press);color:var(--fnText)}
+.nav button:active .ni svg{transform:scale(.85)}
+#settings{position:fixed;inset:0 0 80px 0;display:flex;flex-direction:column;background:var(--bg)}
+#settings.off{display:none}
+#settings .sh{padding:18px 22px 10px}
+#settings .sh h2{margin:0;font-size:28px}
+#settings .sh span{font-size:13px;color:var(--muted)}
+.pvw{flex:none;margin:0 12px;border-radius:26px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.12);
+  transition:height .5s var(--spring);animation:rise .6s var(--spring) backwards}
+.pvw iframe{width:100%;height:100%;border:0;display:block}
+.stf{flex:1;width:100%;border:0;margin-top:8px;animation:rise .7s var(--spring) backwards .08s}
 </style>
 </head>
 <body>
 <canvas id="confetti"></canvas>
+<div id="home" class="view">
 <main>
   <div class="hero">
     <svg class="deco d1" viewBox="0 0 100 100"><path id="cookie12"/></svg>
@@ -192,6 +215,19 @@ h2.sec{font-size:20px;margin:30px 6px 12px}
     <svg class="gear" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.93 2h-3.84a.48.48 0 0 0-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87a.49.49 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 0 0-.12-.61zM12 15.6a3.6 3.6 0 1 1 0-7.2 3.6 3.6 0 0 1 0 7.2z"/></svg>
     сверху на клавиатуре<br><span id="ver"></span></div>
 </main>
+</div>
+
+<!-- вкладка "Настройки": живое превью клавиатуры + все настройки (тот же код, что в самой клавиатуре) -->
+<div id="settings" class="view off">
+  <div class="sh"><h2>Настройки</h2><span>Меняй — превью обновится сразу</span></div>
+  <div class="pvw" id="pvw"><iframe id="pv" title="Превью клавиатуры"></iframe></div>
+  <iframe id="st" class="stf" title="Настройки клавиатуры"></iframe>
+</div>
+
+<nav class="nav" id="nav">
+  <button data-tab="home" class="on"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>Главная</button>
+  <button data-tab="settings"><span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>Настройки</button>
+</nav>
 
 <script>
 // ---------- связь с Android (в браузере — заглушка для превью) ----------
@@ -202,6 +238,9 @@ const App = window.App || (() => {
     theme: () => '', enabled: () => st.en, isDefault: () => st.def, hasBg: () => st.bg, version: () => '1.16',
     openEnable() { st.en = true; setTimeout(refresh, 300); }, openPicker() { st.def = true; setTimeout(refresh, 300); },
     pickBg() { st.bg = true; refresh(); }, clearBg() { st.bg = false; refresh(); }, haptic() {},
+    getCfg: () => localStorage.getItem('cfg') || '', setCfg: v => localStorage.setItem('cfg', v),
+    bgVersion: () => 0, getBg: () => '', fontVersion: () => 0, fontName: () => '', getFont: () => '', soundName: () => '',
+    setSound() {}, click() {}, pickFont() {}, clearFont() {}, pickSound() {}, clearSound() {},
   };
 })();
 const $ = id => document.getElementById(id);
@@ -327,6 +366,41 @@ function confetti() {
     if (t < 2300) requestAnimationFrame(f); else ctx.clearRect(0, 0, cv.width, cv.height);
   })(t0);
 }
+
+// ---------- вкладки ----------
+const PV_H = { xs: 188, s: 252, m: 292, l: 336 };
+let tab = 'home', stLoaded = false;
+function sizePreview() {
+  let c = {}; try { c = JSON.parse(App.getCfg ? App.getCfg() || '{}' : '{}'); } catch (e) {}
+  $('pvw').style.height = (PV_H[c.size] || 292) + 'px';
+}
+function openTab(t) {
+  if (t === tab) return;
+  tab = t;
+  App.haptic();
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('home').classList.toggle('off', t !== 'home');
+  $('settings').classList.toggle('off', t !== 'settings');
+  if (t === 'settings' && !stLoaded) {         // настройки грузим, только когда впервые открыли вкладку
+    stLoaded = true; sizePreview();
+    $('pv').src = 'keyboard.html?mode=preview';
+    $('st').src = 'keyboard.html?mode=settings';
+  }
+  window.scrollTo(0, 0);
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) openTab(b.dataset.tab); });
+// настройку поменяли — превью перечитывает настройки и меняет высоту
+window.addEventListener('message', e => {
+  if (e.data !== 'cfg') return;
+  sizePreview();
+  try { $('pv').contentWindow.postMessage('cfg', '*'); } catch (err) {}
+});
+// вернулись из выбора файла (шрифт/звук/фон) — обновить обе страницы
+const _refresh = refresh;
+refresh = function () {
+  _refresh();
+  if (stLoaded) for (const id of ['pv', 'st']) try { $(id).contentWindow.postMessage('cfg', '*'); } catch (e) {}
+};
 
 refresh();
 </script>

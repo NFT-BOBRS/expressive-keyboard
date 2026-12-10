@@ -31,6 +31,8 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var loaded = false
     private var fromKeyboard = false
+    private val prefs by lazy { getSharedPreferences("kb", Context.MODE_PRIVATE) }
+    private val sound by lazy { KeySound(this) }
     private val main = Handler(Looper.getMainLooper())
 
     private val night get() =
@@ -58,9 +60,12 @@ class MainActivity : Activity() {
         setContentView(web)
 
         // открыли из настроек клавиатуры — сразу показываем выбор фото
-        if (savedInstanceState == null && intent.getBooleanExtra("pickBg", false)) {
-            fromKeyboard = true
-            pickImage()
+        if (savedInstanceState == null) {
+            val pick = intent.getStringExtra("pick") ?: if (intent.getBooleanExtra("pickBg", false)) "bg" else null
+            if (pick != null) {
+                fromKeyboard = true
+                when (pick) { "font" -> pickFile(REQ_FONT); "sound" -> pickFile(REQ_SOUND); else -> pickImage() }
+            }
         }
     }
 
@@ -74,6 +79,8 @@ class MainActivity : Activity() {
     }
 
     override fun onResume() { super.onResume(); refresh() }
+
+    override fun onDestroy() { sound.release(); super.onDestroy() }
 
     // закрылось окно выбора клавиатуры — обновляем шаги
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -134,8 +141,48 @@ class MainActivity : Activity() {
             }
         }
 
+        // ---- настройки: общие для клавиатуры и приложения ----
+        @JavascriptInterface fun getCfg(): String = prefs.getString("cfg", "") ?: ""
+        @JavascriptInterface fun setCfg(v: String) { prefs.edit().putString("cfg", v).apply() }
+
+        // ---- то же, что у клавиатуры: настройки внутри приложения работают так же ----
+        @JavascriptInterface fun bgVersion(): Long = prefs.getLong("bgVer", 0)
+        @JavascriptInterface fun getBg(): String = UserFiles.dataUrl(this@MainActivity, "bg.jpg", "image/jpeg")
+        @JavascriptInterface fun fontVersion(): Long = prefs.getLong("fontVer", 0)
+        @JavascriptInterface fun fontName(): String = prefs.getString("fontName", "") ?: ""
+        @JavascriptInterface fun getFont(): String = UserFiles.dataUrl(this@MainActivity, UserFiles.FONT, "font/ttf")
+        @JavascriptInterface fun soundName(): String = prefs.getString("soundName", "") ?: ""
+        @JavascriptInterface fun pickFont() { main.post { pickFile(REQ_FONT) } }
+        @JavascriptInterface fun pickSound() { main.post { pickFile(REQ_SOUND) } }
+        @JavascriptInterface fun setSound(pack: String, vol: Float) { main.post { sound.set(pack, vol) } }
+        @JavascriptInterface fun click(kind: Int, force: Boolean) { sound.play(kind, force) }
+        @JavascriptInterface
+        fun clearFont() {
+            File(filesDir, UserFiles.FONT).delete()
+            prefs.edit().putLong("fontVer", System.currentTimeMillis()).remove("fontName").apply()
+            main.post { refresh() }
+        }
+        @JavascriptInterface
+        fun clearSound() {
+            File(filesDir, KeySound.CUSTOM).delete()
+            prefs.edit().remove("soundName").apply()
+            main.post { refresh() }
+        }
+
         @JavascriptInterface
         fun haptic() { main.post { web.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) } }
+    }
+
+    // выбрать файл шрифта (.ttf/.otf) или звука
+    private fun pickFile(req: Int) {
+        val i = Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE)
+        if (req == REQ_SOUND) i.type = "audio/*" else {
+            i.type = "*/*"
+            i.putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf",
+                "application/vnd.ms-opentype", "application/font-sfnt", "application/octet-stream"))
+        }
+        @Suppress("DEPRECATION")
+        startActivityForResult(i, req)
     }
 
     private fun pickImage() {
@@ -149,6 +196,30 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_FONT || requestCode == REQ_SOUND) {
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null) {
+                val name = UserFiles.displayName(this, uri)
+                if (requestCode == REQ_FONT) {
+                    val ok = UserFiles.copy(this, uri, UserFiles.FONT, 10 shl 20) && UserFiles.isFont(this)
+                    if (ok) {
+                        prefs.edit().putLong("fontVer", System.currentTimeMillis()).putString("fontName", name).apply()
+                        Toast.makeText(this, "Шрифт «$name» добавлен", Toast.LENGTH_SHORT).show()
+                    } else {
+                        File(filesDir, UserFiles.FONT).delete()
+                        Toast.makeText(this, "Это не шрифт или он больше 10 МБ (нужен .ttf или .otf)", Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    val ok = UserFiles.copy(this, uri, KeySound.CUSTOM, 1 shl 20)
+                    if (ok) {
+                        prefs.edit().putString("soundName", name).apply()
+                        Toast.makeText(this, "Звук «$name» добавлен", Toast.LENGTH_SHORT).show()
+                    } else Toast.makeText(this, "Звук должен быть коротким — до 1 МБ", Toast.LENGTH_LONG).show()
+                }
+            }
+            if (fromKeyboard) finish() else refresh()
+            return
+        }
         if (requestCode != REQ_BG) return
         val uri = data?.data
         if (resultCode == RESULT_OK && uri != null) {
@@ -164,6 +235,8 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQ_BG = 7
+        private const val REQ_FONT = 8
+        private const val REQ_SOUND = 9
 
         // уменьшаем фото (до 1440px) и сохраняем в память приложения
         fun saveBackground(ctx: Context, uri: Uri) {

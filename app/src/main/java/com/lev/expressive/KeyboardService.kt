@@ -45,6 +45,7 @@ class KeyboardService : InputMethodService() {
     private var lastSeen: String? = null
     private var lastClipTime = 0L
     private val prefs by lazy { getSharedPreferences("kb", Context.MODE_PRIVATE) }
+    private val sound by lazy { KeySound(this) }
 
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { grabClip() }
 
@@ -89,6 +90,7 @@ class KeyboardService : InputMethodService() {
     private var trPair = ""
 
     override fun onDestroy() {
+        sound.release()
         main.removeCallbacksAndMessages(null)
         web?.destroy()
         readerThread.quitSafely()
@@ -130,6 +132,16 @@ class KeyboardService : InputMethodService() {
         }
         w.loadUrl("file:///android_asset/keyboard.html")
         return w
+    }
+
+    private fun openPicker(what: String) {
+        main.post {
+            requestHideSelf(0)
+            startActivity(
+                Intent(this, MainActivity::class.java).putExtra("pick", what)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
+        }
     }
 
     // пересоздать клавиатуру (после сбоя или если она перестала отвечать)
@@ -234,6 +246,7 @@ class KeyboardService : InputMethodService() {
         updateWord()
         js("onClipsChanged()")
         js("loadBg()")
+        js("reloadCfg && reloadCfg()")     // настройки могли поменять в приложении
         updateCaps()
     }
 
@@ -373,6 +386,49 @@ class KeyboardService : InputMethodService() {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 )
             }
+        }
+
+        // ---- настройки: общие для клавиатуры и приложения ----
+        @JavascriptInterface fun getCfg(): String = prefs.getString("cfg", "") ?: ""
+        @JavascriptInterface fun setCfg(v: String) { prefs.edit().putString("cfg", v).apply() }
+
+        // ---- звук клавиш ----
+        @JavascriptInterface
+        fun setSound(pack: String, vol: Float) { main.post { sound.set(pack, vol) } }
+
+        @JavascriptInterface
+        fun click(kind: Int, force: Boolean) { sound.play(kind, force) }
+
+        @JavascriptInterface
+        fun soundName(): String = prefs.getString("soundName", "") ?: ""
+
+        // ---- свой шрифт ----
+        @JavascriptInterface
+        fun fontVersion(): Long = prefs.getLong("fontVer", 0)
+
+        @JavascriptInterface
+        fun fontName(): String = prefs.getString("fontName", "") ?: ""
+
+        @JavascriptInterface
+        fun getFont(): String = UserFiles.dataUrl(this@KeyboardService, UserFiles.FONT, "font/ttf")
+
+        // выбрать свой шрифт/звук — открывается приложение с выбором файла
+        @JavascriptInterface
+        fun pickFont() { openPicker("font") }
+
+        @JavascriptInterface
+        fun pickSound() { openPicker("sound") }
+
+        @JavascriptInterface
+        fun clearFont() {
+            File(filesDir, UserFiles.FONT).delete()
+            prefs.edit().putLong("fontVer", System.currentTimeMillis()).remove("fontName").apply()
+        }
+
+        @JavascriptInterface
+        fun clearSound() {
+            File(filesDir, KeySound.CUSTOM).delete()
+            prefs.edit().remove("soundName").apply()
         }
 
         @JavascriptInterface
