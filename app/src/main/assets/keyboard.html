@@ -486,6 +486,7 @@ body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
 
 <script src="emoji.js"></script>
 <script src="dict.js"></script>
+<script src="bigdict.js"></script>
 <script>
 // ---------- пружины: считаем настоящую физику и превращаем в CSS-кривую ----------
 (function () {
@@ -665,7 +666,10 @@ const EN_SHORT = "don't i'm it's can't that's you're i'll didn't what's let's i'
 const EN_FIX = { i: 'I', im: "I'm", ive: "I've", ill: "I'll", id: "I'd", dont: "don't", cant: "can't", didnt: "didn't",
   doesnt: "doesn't", isnt: "isn't", wasnt: "wasn't", thats: "that's", whats: "what's", youre: "you're", theyre: "they're",
   couldnt: "couldn't", wouldnt: "wouldn't", shouldnt: "shouldn't", havent: "haven't", arent: "aren't", werent: "weren't",
-  hasnt: "hasn't", lets: "let's", wont: "won't", theres: "there's", heres: "here's" };
+  hasnt: "hasn't", lets: "let's", wont: "won't", theres: "there's", heres: "here's",
+  // частые ошибки, которые за одну букву не исправить
+  definately: 'definitely', tommorow: 'tomorrow', tommorrow: 'tomorrow', seperate: 'separate', occured: 'occurred',
+  accomodate: 'accommodate', untill: 'until', wich: 'which', thier: 'their', beleive: 'believe', recieve: 'receive' };
 // сленг, который Т9 не должен "исправлять"
 const SLANG = {
   en: 'ok okay lol omg btw idk tbh imo lmao brb ty np pls plz thx ya yea yeah nah gonna wanna gotta bruh fr ngl rn tho cuz ur u gg wyd hbu ikr smh',
@@ -733,6 +737,10 @@ function predictNext(prev) {
   return out.sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => shift ? x[0][0].toUpperCase() + x[0].slice(1) : x[0]);
 }
 
+// ошибки "на слух": безударные гласные и звонкие/глухие (спасиба, извените, сдесь)
+const SOUND = {};
+for (const p of ['ао', 'еи', 'ея', 'иы', 'сз', 'бп', 'дт', 'вф', 'гк', 'жш', 'ae', 'ai', 'ei', 'ou', 'sc', 'ck'])
+  { SOUND[p] = 1; SOUND[p[1] + p[0]] = 1; }
 // соседние клавиши — промах пальцем
 const ADJ = {};
 for (const rows of [['qwertyuiop', 'asdfghjkl', 'zxcvbnm'], ['йцукенгшщзх', 'фывапролджэ', 'ячсмитьбю']]) {
@@ -749,7 +757,7 @@ function near1(a, b) {
   let i = 0;
   while (i < la && i < lb && a[i] === b[i]) i++;
   if (la === lb) {
-    if (a.slice(i + 1) === b.slice(i + 1)) return ADJ[a[i]] && ADJ[a[i]].has(b[i]) ? 2.5 : 5;
+    if (a.slice(i + 1) === b.slice(i + 1)) return SOUND[a[i] + b[i]] ? 2 : ADJ[a[i]] && ADJ[a[i]].has(b[i]) ? 2.5 : 5;
     return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2) ? 1 : 0;
   }
   if (la > lb) return a.slice(i + 1) === b.slice(i) ? 3 : 0;
@@ -760,6 +768,48 @@ function matchCase(src, w) {
   if (src[0] !== src[0].toLowerCase()) return w[0].toUpperCase() + w.slice(1);
   return w;
 }
+// =====================================================================
+// БОЛЬШОЙ СЛОВАРЬ (~700 тыс. слов в ~1 МБ): знает редкие формы слов — "печеньку", "змеёй", "брелок",
+// поэтому Т9 и ✨ больше не "исправляют" правильные слова
+// =====================================================================
+const BIG = {};
+function h32(s, h) { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
+function big(L) {
+  if (BIG[L]) return BIG[L];
+  if (typeof BIGDICT === 'undefined') return null;
+  const n = BIGDICT.cnt[L].split(','), top = DICT[L].split(' '), cm = new Map();
+  top.forEach((w, i) => cm.set(w, +n[i] || 1));
+  const blooms = BIGDICT.bloom[L].map(b => {
+    const bin = atob(b.b), bits = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bits[i] = bin.charCodeAt(i);
+    return { m: b.m, k: b.k, est: b.est, bits };
+  });
+  return (BIG[L] = { cm, blooms });
+}
+// примерно сколько раз слово встречается в живой речи (0 — такого слова нет)
+function countOf(L, w) {
+  const D = dict(L), B = big(L);
+  if (!B) return D.rank.has(w) ? 1000 : 0;
+  const c = B.cm.get(w);
+  if (c) return c;
+  if (D.safe.has(w) || D.rank.has(w)) return 500;          // сленг, сокращения, свои добавки
+  const a = h32(w, 2166136261), b = (h32(w, 0x9747b28c) | 1) >>> 0;
+  for (const t of B.blooms) {
+    let ok = true;
+    for (let j = 0; j < t.k; j++) { const i = (a + j * b) % t.m; if (!(t.bits[i >> 3] & (1 << (i & 7)))) { ok = false; break; } }
+    if (ok) return t.est;
+  }
+  return 0;
+}
+// насколько похожее слово должно быть ЧАЩЕ, чтобы считать набранное опечаткой:
+// пропущенная/переставленная буква — в 30 раз, соседняя клавиша — в 150, лишняя буква — в 200,
+// далёкая клавиша — только если набранного слова вообще не существует
+function fixRatio(pen, cw, len) {
+  const r = pen <= 1 ? 30 : pen <= 2.5 ? 150 : pen <= 3 ? 200 : cw ? Infinity : 400;
+  // короткие настоящие слова (кот, ест) легко спутать с частыми (кто, есть) — их трогаем только при огромной разнице
+  return len <= 3 && cw >= 30 ? r * 30 : r;
+}
+
 function computeSug(word) {
   const lw = word.toLowerCase().replace(/ё/g, 'е');
   const L = /[а-я]/.test(lw) ? 'ru' : /[a-z]/.test(lw) ? 'en' : null;
@@ -781,32 +831,38 @@ function computeSug(word) {
     cm.set(w, Math.log((rk ?? 30000) + 50) - 1.3 * Math.log2(1 + (U[w] || 0)) - 1.5 * Math.log2(1 + bc(prevWord, w)));
   }
   const comps = [...cm].sort((a, b) => a[1] - b[1]).slice(0, 3).map(x => x[0]);
-  // редкое "слово" (мусор из субтитров вроде helo) рядом с очень частым — считаем опечаткой
-  const weak = valid && mine < 2 && r > 15000 && !D.bad.has(lw) && !D.safe.has(lw);
-  if ((!valid || weak) && lw.length >= 2) {
+  // опечатка ли это? Смотрим, насколько часто встречается само слово и похожие на него
+  const cw = mine >= 2 || D.safe.has(lw) || D.bad.has(lw) ? 1e9 : countOf(L, lw);
+  let autoFix = null;
+  if (cw < 3000 && lw.length >= 2) {              // частые слова (их точно нет смысла исправлять) не проверяем
     const cand = [];
     const lim = cfg.lite ? 20000 : D.words.length;
-    for (let i = 0; i < lim && cand.length < 12; i++) {
+    for (let i = 0; i < lim && cand.length < 40; i++) {
       const w = D.words[i];
       if (w === lw || D.bad.has(w)) continue;
       const pen = near1(lw, w);
-      if (pen) cand.push([w, (i + 50) * pen / Math.pow(1 + (U[w] || 0) + bc(prevWord, w), 1.5)]);
+      if (pen) cand.push([w, (i + 50) * pen * pen / Math.pow(1 + (U[w] || 0) + bc(prevWord, w), 1.5), pen, countOf(L, w) + 200 * (U[w] || 0)]);
     }
     for (const w in U) {                          // твои слова тоже могут быть исправлением
       if (U[w] < 2 || w === lw || D.rank.has(w)) continue;
       const pen = near1(lw, w);
-      if (pen) cand.push([w, 30000 * pen / Math.pow(1 + U[w] + bc(prevWord, w), 1.5)]);
+      if (pen) cand.push([w, 30000 * pen / Math.pow(1 + U[w] + bc(prevWord, w), 1.5), pen, 200 * U[w]]);
     }
-    fixes = cand.sort((x, y) => x[1] - y[1]).slice(0, 3).map(x => x[0]);
-    if (weak) { fixes = fixes.filter(w => D.rank.get(w) * 20 < r); if (fixes.length) valid = false; }
+    cand.sort((x, y) => x[1] - y[1]);
+    fixes = cand.slice(0, 3).map(x => x[0]);
+    // исправляем сами, только если похожее слово НАМНОГО частее (иначе это просто редкое правильное слово)
+    const good = cand.find(([w, , pen, cc]) => cc / Math.max(cw, 1) >= fixRatio(pen, cw, lw.length) && (lw.length > 3 || pen <= 1));
+    if (good) { autoFix = good[0]; fixes = [good[0], ...fixes.filter(w => w !== good[0])]; }
   }
+  valid = !autoFix;
   let forced = null;
   if (L === 'en' && EN_FIX[lw] && word !== EN_FIX[lw]) { forced = EN_FIX[lw]; fixes = [forced, ...fixes]; valid = false; }
   const myComp = comps.find(w => (U[w] || 0) >= 2);
-  const raw = valid ? [word, ...comps]
-    : fixes.length ? [fixes[0], word, ...(myComp ? [myComp] : []), ...fixes.slice(1), ...comps] : [word, ...comps];
+  const raw = !valid ? [fixes[0], word, ...(myComp ? [myComp] : []), ...fixes.slice(1), ...comps]
+    : cw === 0 && fixes.length ? [word, fixes[0], ...comps]      // незнакомое слово: вариант покажем, но сами не меняем
+    : [word, ...comps];
   const fix = forced ? (word === word.toUpperCase() && word.length > 1 ? forced.toUpperCase() : forced)
-    : !valid && lw.length >= 3 && fixes.length ? matchCase(word, fixes[0]) : null;
+    : autoFix && lw.length >= 3 ? matchCase(word, autoFix) : null;
   const seen = new Set(), list = [];
   for (const w of raw) {
     const c = w === word ? w : w === forced ? (fix || w) : matchCase(word, w);
@@ -1018,8 +1074,9 @@ const AI = (() => {
 
   function fixSentence(t, cnt) {
     // слова: опечатки и i → I — тем же движком, что и Т9 (с учётом твоих слов)
-    t = t.replace(/[\p{L}'-]+/gu, w => {
+    t = t.replace(/[\p{L}'-]+/gu, (w, off) => {
       if (w.length < 1 || /^[-']|[-']$/.test(w)) return w;
+      if (off > 0 && t.slice(0, off).trim() && /^\p{Lu}/u.test(w) && w !== 'I') return w;   // Имена посреди фразы
       let r;
       try { r = computeSug(w); } catch (e) { return w; }
       if (r.fix && r.fix !== w && (w.length >= 3 || /^i$|^im$/i.test(w))) { cnt.n++; return r.fix; }
@@ -1964,7 +2021,12 @@ window.addEventListener('resize', () => {
   clearTimeout(frostRT); frostRT = setTimeout(() => { makeFrost(true); frostPos(); }, 80);
 });
 // словари Т9 готовим заранее, пока клавиатура простаивает (а не на первом нажатии)
-(window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { try { dict('en'); dict('ru'); } catch (e) {} });
+(window.requestIdleCallback || (f => setTimeout(f, 300)))(() => {
+  try { dict('en'); dict('ru'); } catch (e) {}
+  // большой словарь распаковываем отдельным шагом, чтобы не было одной длинной паузы
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 300));
+  idle(() => { try { big('ru'); } catch (e) {} idle(() => { try { big('en'); } catch (e) {} }); });
+});
 
 // ---------- вызовы из Kotlin ----------
 function setTheme(t) { sys = t.light ? t : { light: t, dark: t, night: false }; applyTheme(); if (panel === 'set') renderSettings(); }
