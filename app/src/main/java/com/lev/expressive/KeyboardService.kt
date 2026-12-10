@@ -414,6 +414,9 @@ class KeyboardService : InputMethodService() {
 
         // выбрать свой шрифт/звук — открывается приложение с выбором файла
         @JavascriptInterface
+        fun openSettings() { openPicker("settings") }
+
+        @JavascriptInterface
         fun pickFont() { openPicker("font") }
 
         @JavascriptInterface

@@ -54,7 +54,11 @@ class MainActivity : Activity() {
         web.isFocusableInTouchMode = true
         web.addJavascriptInterface(AppBridge(), "App")
         web.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, url: String) { loaded = true; refresh() }
+            override fun onPageFinished(view: WebView, url: String) {
+                loaded = true; refresh()
+                // открыли кнопкой настроек на клавиатуре — сразу вкладка "Настройки"
+                if (startTab != null) { web.evaluateJavascript("openTab('$startTab', true)", null); startTab = null }
+            }
         }
         web.loadUrl("file:///android_asset/app.html")
         setContentView(web)
@@ -62,7 +66,8 @@ class MainActivity : Activity() {
         // открыли из настроек клавиатуры — сразу показываем выбор фото
         if (savedInstanceState == null) {
             val pick = intent.getStringExtra("pick") ?: if (intent.getBooleanExtra("pickBg", false)) "bg" else null
-            if (pick != null) {
+            if (pick == "settings") startTab = "settings"
+            else if (pick != null) {
                 fromKeyboard = true
                 when (pick) { "font" -> pickFile(REQ_FONT); "sound" -> pickFile(REQ_SOUND); else -> pickImage() }
             }
@@ -87,6 +92,8 @@ class MainActivity : Activity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) { refresh(); main.postDelayed({ refresh() }, 400) }
     }
+
+    private var startTab: String? = null
 
     private fun refresh() { if (loaded) web.evaluateJavascript("refresh()", null) }
 

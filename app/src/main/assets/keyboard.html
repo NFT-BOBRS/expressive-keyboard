@@ -128,6 +128,7 @@ svg{width:22px;height:22px;display:block}
 .eb:active{transform:scale(.9);border-radius:10px}
 
 /* панель настроек */
+body:not(.pagemode) #setPanel .grp{display:contents}body:not(.pagemode) #setPanel .gh{display:none}
 #setPanel{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:0 4px 6px;animation:fade .3s}
 #setPanel::-webkit-scrollbar{display:none}
 .sec{font-size:13px;font-weight:600;opacity:.7;margin:10px 4px 8px}
@@ -449,16 +450,89 @@ body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
 #fontMine .tgr,#volBox .tgr{margin-top:8px}
 .st-matte .snd div,.st-glass .snd div{background:var(--tint)}
 
-/* ================= страница настроек в приложении ================= */
-body.pagemode{padding:4px 8px 30px;height:auto;min-height:100%}
-body.pagemode #top,body.pagemode #keys,body.pagemode #trBar,body.pagemode #snow{display:none!important}
-body.pagemode #setPanel{display:block!important;overflow:visible;animation:none}
-body.pagemode .sec{font-size:15px;margin:20px 6px 10px}
-body.pagemode .tgr{height:58px;font-size:15px;border-radius:20px}
-body.pagemode .seg div{height:46px}
-body.pagemode .fc{height:76px}
-html:has(body.pagemode),body.pagemode{overflow:auto;height:auto}
-body.pagemode{min-height:100vh}
+/* ================= страница настроек в приложении (Material 3 Expressive) ================= */
+body.pagemode{padding:6px 14px 30px;height:auto;min-height:0;overflow:visible;background:transparent;
+  font-family:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif}
+html:has(body.pagemode){height:auto;overflow:visible;background:transparent}
+body.pagemode #top,body.pagemode #keys,body.pagemode #trBar,body.pagemode #esBar,body.pagemode #snow,body.pagemode #bg,body.pagemode #pv{display:none!important}
+body.pagemode #setPanel{display:flex!important;flex-direction:column;gap:14px;overflow:visible;animation:none;padding:0}
+body.pagemode #setPanel>*{animation:none}
+body.pagemode .grp{display:block;position:relative;padding:18px 16px 18px;border-radius:32px;background:var(--key);
+  box-shadow:0 1px 2px rgba(0,0,0,.04);opacity:0;transform:translateY(46px) scale(.94);transform-origin:50% 0;
+  transition:opacity .4s ease var(--d,0s),transform .85s var(--spring) var(--d,0s),border-radius .5s var(--spring)}
+body.pagemode .grp.in{opacity:1;transform:none}
+body.pagemode .grp:active{border-radius:26px}
+body.pagemode .gh{display:flex;align-items:center;gap:14px;margin:0 2px 14px}
+body.pagemode .gh b{display:block;font-size:19px;font-weight:600;letter-spacing:-.2px}
+body.pagemode .gh small{display:block;font-size:13px;opacity:.6;margin-top:1px}
+body.pagemode .gi{flex:none;width:48px;height:48px;display:grid;place-items:center;font-style:normal;
+  background:var(--fn);color:var(--fnText);transition:transform .9s var(--spring) calc(var(--d,0s) + .12s)}
+body.pagemode .gi svg{width:24px;height:24px}
+body.pagemode .grp:not(.in) .gi{transform:rotate(-90deg) scale(.4)}
+/* у каждой группы своя форма значка — как в Material 3 Expressive */
+body.pagemode [data-g=look] .gi{border-radius:50%;background:var(--accent);color:var(--onAccent)}
+body.pagemode [data-g=bg] .gi{border-radius:16px}
+body.pagemode [data-g=size] .gi{border-radius:24px 8px 24px 8px}
+body.pagemode [data-g=t9] .gi{border-radius:50% 50% 50% 14px;background:var(--press)}
+body.pagemode [data-g=sound] .gi{border-radius:14px 50% 50% 50%}
+body.pagemode [data-g=font] .gi{border-radius:40% 40% 18px 18px;background:var(--press)}
+body.pagemode [data-g=fx] .gi{border-radius:50% 18px}
+body.pagemode [data-g=perf] .gi{border-radius:18px 50%;background:var(--accent);color:var(--onAccent)}
+body.pagemode .sec{display:none}
+body.pagemode [data-g=look] .sec{display:block;font-size:13px;font-weight:600;opacity:.6;margin:16px 6px 8px;letter-spacing:.2px}
+body.pagemode [data-g=look] .sec:nth-of-type(1){margin-top:0}
+/* списки: сегменты с маленькими зазорами, крайние скруглены сильнее */
+body.pagemode .rows{display:flex;flex-direction:column;gap:3px}
+body.pagemode .rows:empty{display:none}
+body.pagemode #volBox:not(:empty),body.pagemode #fontMine:not(:empty){margin-top:10px}
+body.pagemode .rows>*{margin:0!important;border-radius:6px;background:var(--bg)}
+body.pagemode .rows>:first-child{border-top-left-radius:22px;border-top-right-radius:22px}
+body.pagemode .rows>:last-child{border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+body.pagemode .tgr{height:auto;min-height:68px;padding:12px 12px 12px 18px;font-size:16px;font-weight:500;gap:12px;
+  transition:transform .4s var(--spring),border-radius .4s var(--spring),background .2s}
+body.pagemode .tgr:active{transform:scale(.97);border-radius:22px!important}
+body.pagemode .tgr small{font-size:13px;margin-top:2px;font-weight:400}
+body.pagemode .tgr.btn{min-height:56px;font-weight:600}
+body.pagemode .tg{width:56px;height:34px;border-radius:17px}
+body.pagemode .tg::after{transition:all .45s var(--spring)}
+body.pagemode .tg.on::after{left:26px;width:26px;height:26px;top:4px}
+body.pagemode .sld{height:64px;padding:0 18px;font-size:15px;font-weight:500}
+body.pagemode .stl{gap:8px}
+body.pagemode .stc{height:96px;border-radius:22px;background:var(--bg);font-size:13.5px;font-weight:600;
+  transition:transform .45s var(--spring),border-radius .5s var(--spring),background .25s,color .25s}
+body.pagemode .stc i{top:16px;width:44px;height:32px;border-radius:11px;transition:transform .6s var(--spring)}
+body.pagemode .stc.sel{border-radius:34px}
+body.pagemode .stc.sel i{transform:scale(1.12) rotate(-6deg)}
+body.pagemode .sw{display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;gap:12px 4px;padding:4px 2px}
+body.pagemode .dot{width:44px;height:44px;transition:transform .55s var(--spring),border-radius .55s var(--spring),box-shadow .3s}
+body.pagemode .dot:active{transform:scale(.85)}
+body.pagemode .dot.sel{border-radius:14px;box-shadow:0 0 0 3px var(--key),0 0 0 5.5px var(--keyText)}
+body.pagemode .seg{gap:3px}
+body.pagemode .seg div{height:52px;font-size:14.5px;background:var(--bg);border-radius:10px;
+  transition:border-radius .5s var(--spring),background .25s,color .25s,transform .4s var(--spring)}
+body.pagemode .seg div:first-child{border-radius:26px 10px 10px 26px}
+body.pagemode .seg div:last-child{border-radius:10px 26px 26px 10px}
+body.pagemode .seg div.sel{border-radius:26px}
+body.pagemode .seg div:active{transform:scale(.93)}
+body.pagemode .bgr{gap:8px}
+body.pagemode .bgb{height:60px;border-radius:30px;font-size:15px;transition:transform .4s var(--spring),border-radius .45s var(--spring)}
+body.pagemode .bgb:first-child{background:var(--accent);color:var(--onAccent)}
+body.pagemode #blurBox:not(:empty){margin-top:10px}
+body.pagemode #blurBox .sld{background:var(--bg);border-radius:22px}
+body.pagemode .fonts{gap:8px}
+body.pagemode .fc{height:86px;border-radius:22px;background:var(--bg);
+  transition:transform .45s var(--spring),border-radius .5s var(--spring),background .25s,color .25s}
+body.pagemode .fc b{font-size:28px;transition:transform .55s var(--spring)}
+body.pagemode .fc.sel{border-radius:40px}
+body.pagemode .fc.sel b{transform:scale(1.12)}
+body.pagemode .fc span{font-size:12.5px}
+body.pagemode .snd{gap:8px}
+body.pagemode .snd div{height:48px;padding:0 18px;border-radius:14px;background:var(--bg);font-size:14.5px}
+body.pagemode .snd div.sel{border-radius:24px}
+body.pagemode .snd div.add,body.pagemode .fc.add{background:transparent}
+body.pagemode.dark .grp{box-shadow:none}
+body.pagemode .stc.sel,body.pagemode .seg div.sel,body.pagemode .fc.sel,body.pagemode .snd div.sel{background:var(--accent);color:var(--onAccent)}
+body.pagemode .stc.sel .m{background:var(--onAccent);opacity:.85}
 /* превью в приложении: кнопки сверху не нажимаются */
 body.previewmode #top{pointer-events:none}
 
@@ -478,6 +552,8 @@ body.previewmode #top{pointer-events:none}
 .esr div:nth-child(2){animation-delay:.02s}.esr div:nth-child(3){animation-delay:.04s}.esr div:nth-child(4){animation-delay:.06s}
 .eb.es svg{width:20px;height:20px}
 .st-matte .esq,.st-glass .esq{background:color-mix(in srgb,var(--key) 50%,transparent)}
+#setBtn.spin svg{animation:spinOnce .6s var(--spring)}
+@keyframes spinOnce{to{transform:rotate(120deg)}}
 </style>
 </head>
 <body>
@@ -514,16 +590,24 @@ body.previewmode #top{pointer-events:none}
 </div>
 
 <div id="setPanel" class="hidden">
-  <div class="sec">Скорость</div><div id="perf"></div>
-  <div class="sec">Стиль</div><div class="stl" id="styles"></div>
-  <div class="sec">Фон</div><div class="bgr" id="bgRow"></div><div id="blurBox"></div>
-  <div class="sec">Цвет</div><div class="sw" id="swatches"></div>
-  <div class="sec">Тема</div><div class="seg" id="modeSeg"></div>
-  <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div>
-  <div class="sec">Т9</div><div id="t9"></div>
-  <div class="sec">Клавиши и эффекты</div><div id="fx"></div>
-  <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div><div id="fontMine"></div>
-  <div class="sec">Звук клавиш</div><div class="snd" id="sounds"></div><div id="volBox"></div>
+  <section class="grp" data-g="look"><header class="gh"><i class="gi"></i><div><b>Внешний вид</b><small>стиль, цвет и тема</small></div></header>
+    <div class="sec">Стиль</div><div class="stl" id="styles"></div>
+    <div class="sec">Цвет</div><div class="sw" id="swatches"></div>
+    <div class="sec">Тема</div><div class="seg" id="modeSeg"></div></section>
+  <section class="grp" data-g="bg"><header class="gh"><i class="gi"></i><div><b>Фон</b><small>своя фотка под клавишами</small></div></header>
+    <div class="sec">Фон</div><div class="bgr" id="bgRow"></div><div id="blurBox"></div></section>
+  <section class="grp" data-g="size"><header class="gh"><i class="gi"></i><div><b>Размер клавиш</b><small>от мини до больших</small></div></header>
+    <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div></section>
+  <section class="grp" data-g="t9"><header class="gh"><i class="gi"></i><div><b>Т9 и набор</b><small>подсказки, свайп, автозамена</small></div></header>
+    <div class="sec">Т9</div><div id="t9" class="rows"></div></section>
+  <section class="grp" data-g="sound"><header class="gh"><i class="gi"></i><div><b>Звук клавиш</b><small>готовые или свой файл</small></div></header>
+    <div class="sec">Звук клавиш</div><div class="snd" id="sounds"></div><div id="volBox" class="rows"></div></section>
+  <section class="grp" data-g="font"><header class="gh"><i class="gi"></i><div><b>Шрифт</b><small>или загрузи свой .ttf</small></div></header>
+    <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div><div id="fontMine" class="rows"></div></section>
+  <section class="grp" data-g="fx"><header class="gh"><i class="gi"></i><div><b>Клавиши и эффекты</b><small>цифры и снег</small></div></header>
+    <div class="sec">Клавиши и эффекты</div><div id="fx" class="rows"></div></section>
+  <section class="grp" data-g="perf"><header class="gh"><i class="gi"></i><div><b>Скорость</b><small>если старый телефон тормозит</small></div></header>
+    <div class="sec">Скорость</div><div id="perf" class="rows"></div></section>
 </div>
 
 <div id="clipPanel" class="hidden">
@@ -568,7 +652,7 @@ const A = window.Android || (() => {
   // внутри приложения PRIMM: настройки, фон, шрифт и звук — через мост приложения
   const APP = window.App || (() => { try { return parent !== window ? parent.App : null; } catch (e) { return null; } })();
   if (APP && MODE) for (const k of ['haptic', 'pickBg', 'clearBg', 'getBg', 'bgVersion', 'getFont', 'fontVersion', 'fontName',
-    'pickFont', 'clearFont', 'pickSound', 'clearSound', 'soundName', 'setSound', 'click', 'getCfg', 'setCfg'])
+    'pickFont', 'clearFont', 'pickSound', 'clearSound', 'soundName', 'setSound', 'click', 'getCfg', 'setCfg', 'theme'])
     if (typeof APP[k] === 'function') m[k] = (...a) => APP[k](...a);
   return m;
 })();
@@ -1809,7 +1893,11 @@ function openPanel(name) {
 function togglePanel(on) { openPanel(on ? 'clip' : false); }
 
 clipBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'clip' ? false : 'clip'); });
-setBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'set' ? false : 'set'); });
+setBtn.addEventListener('click', () => {
+  A.haptic();
+  if (A.openSettings && !MODE) { setBtn.classList.add('spin'); A.openSettings(); return; }   // настройки — в приложении PRIMM
+  openPanel(panel === 'set' ? false : 'set');
+});
 emoBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'emo' ? false : 'emo'); });
 
 // ---------- эмодзи ----------
@@ -1977,6 +2065,12 @@ function themeFor(id, dark) {
   return palette(p.h, p.s ?? 1, dark);
 }
 function applyTheme() {
+  if (MODE === 'settings') {                     // страница настроек — в цветах приложения (Material You)
+    const dk = sys ? !!sys.night : matchMedia('(prefers-color-scheme: dark)').matches, t = themeFor('you', dk);
+    for (const k in t) document.documentElement.style.setProperty('--' + k, t[k]);
+    document.body.classList.toggle('dark', dk);
+    return;
+  }
   const t = themeFor(cfg.color, isDark());
   const root = document.documentElement.style;
   for (const k in t) root.setProperty('--' + k, t[k]);
@@ -2259,7 +2353,34 @@ applySnow();
 loadBg();
 render();
 // страница настроек внутри приложения: только панель настроек на весь экран
-if (MODE === 'settings') { document.body.classList.add('pagemode'); openPanel('set'); }
+if (MODE && A.theme) try { const t = JSON.parse(A.theme() || 'null'); if (t) setTheme(t); } catch (e) {}
+if (MODE === 'settings') {
+  document.body.classList.add('pagemode');
+  applyTheme();
+  openPanel('set');
+  // иконки групп
+  const GI = {
+    look: '<path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15.5" cy="8" r="1.3"/>',
+    bg: '<rect x="3" y="4" width="18" height="16" rx="4"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+    size: '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',
+    t9: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+    font: '<path d="M4 19L9.5 5h1L16 19M6.3 14h7.4"/><path d="M17 11.5c.6-.7 1.4-1 2.3-1 1.5 0 2.2.9 2.2 2.3V19M21.5 15.5c-2.7 0-4.3.6-4.3 2 0 1 .8 1.6 1.8 1.6 1.4 0 2.5-1 2.5-2.6"/>',
+    fx: '<path d="M5 19L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M10 4.5l.6 1.4M19.5 14l-1.4-.6"/><path d="M15 9l1.5 1.5"/>',
+    perf: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  };
+  document.querySelectorAll('.grp').forEach((g, i) => {
+    g.querySelector('.gi').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GI[g.dataset.g]}</svg>`;
+    g.style.setProperty('--d', Math.min(i, 5) * 0.06 + 's');
+  });
+  // группы выезжают на пружине, когда доходят до экрана
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.grp').forEach(g => io.observe(g));
+  // высоту страницы — приложению (iframe без своей прокрутки)
+  const sendH = () => { try { parent.postMessage({ h: document.getElementById('setPanel').offsetHeight + 40 }, '*'); } catch (e) {} };
+  new ResizeObserver(sendH).observe(document.getElementById('setPanel'));
+  sendH();
+}
 if (MODE === 'preview') document.body.classList.add('previewmode');
 onClipsChanged();
 </script>
