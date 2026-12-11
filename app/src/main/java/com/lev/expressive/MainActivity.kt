@@ -148,6 +148,27 @@ class MainActivity : Activity() {
             }
         }
 
+        // ---- общее хранилище (статистика и т.п.): видно и клавиатуре, и приложению ----
+        @JavascriptInterface fun getKV(k: String): String = prefs.getString("kv_$k", "") ?: ""
+        @JavascriptInterface fun setKV(k: String, v: String) { prefs.edit().putString("kv_$k", v).apply() }
+        @JavascriptInterface fun copyText(t: String) {
+            runOnUiThread {
+                getSystemService(android.content.ClipboardManager::class.java)
+                    .setPrimaryClip(android.content.ClipData.newPlainText("PRIMM", t))
+                Toast.makeText(this@MainActivity, "Код темы скопирован", Toast.LENGTH_SHORT).show()
+            }
+        }
+        @JavascriptInterface fun readClip(): String = try {
+            getSystemService(android.content.ClipboardManager::class.java).primaryClip
+                ?.getItemAt(0)?.coerceToText(this@MainActivity)?.toString() ?: ""
+        } catch (e: Exception) { "" }
+        @JavascriptInterface fun share(t: String) {
+            runOnUiThread {
+                startActivity(Intent.createChooser(
+                    Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Поделиться темой PRIMM"))
+            }
+        }
+
         // ---- настройки: общие для клавиатуры и приложения ----
         @JavascriptInterface fun getCfg(): String = prefs.getString("cfg", "") ?: ""
         @JavascriptInterface fun setCfg(v: String) { prefs.edit().putString("cfg", v).apply() }

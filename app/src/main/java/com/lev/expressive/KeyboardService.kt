@@ -388,6 +388,13 @@ class KeyboardService : InputMethodService() {
             }
         }
 
+        // ---- общее хранилище (статистика и т.п.): видно и клавиатуре, и приложению ----
+        @JavascriptInterface fun getKV(k: String): String = prefs.getString("kv_$k", "") ?: ""
+        @JavascriptInterface fun setKV(k: String, v: String) { prefs.edit().putString("kv_$k", v).apply() }
+        @JavascriptInterface fun copyText(t: String) {
+            main.post { try { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("PRIMM", t)) } catch (e: Exception) {} }
+        }
+
         // ---- настройки: общие для клавиатуры и приложения ----
         @JavascriptInterface fun getCfg(): String = prefs.getString("cfg", "") ?: ""
         @JavascriptInterface fun setCfg(v: String) { prefs.edit().putString("cfg", v).apply() }

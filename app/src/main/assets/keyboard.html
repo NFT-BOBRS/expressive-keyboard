@@ -552,6 +552,96 @@ body.previewmode #top{pointer-events:none}
 .esr div:nth-child(2){animation-delay:.02s}.esr div:nth-child(3){animation-delay:.04s}.esr div:nth-child(4){animation-delay:.06s}
 .eb.es svg{width:20px;height:20px}
 .st-matte .esq,.st-glass .esq{background:color-mix(in srgb,var(--key) 50%,transparent)}
+
+/* ================= статистика ================= */
+.sthero{display:flex;align-items:baseline;gap:10px;padding:4px 6px 10px}
+.sthero b{font-family:"Unbounded",var(--font);font-weight:500;font-size:40px;letter-spacing:-1px;color:var(--accent);line-height:1}
+.sthero span{font-size:14px;opacity:.65;font-weight:600}
+.stbars{display:flex;gap:6px;height:96px;padding:0 2px 4px;align-items:flex-end}
+.stbars>div{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.stbars i{display:block;width:100%;height:var(--h);min-height:6px;border-radius:9px;background:var(--fn);
+  animation:barUp .9s var(--spring) backwards var(--d);transform-origin:50% 100%}
+.stbars .now i{background:var(--accent);border-radius:12px}
+.stbars span{font-size:11px;opacity:.55;font-weight:600}
+@keyframes barUp{from{transform:scaleY(0)}}
+.sttiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
+.sttiles div{background:var(--key);border-radius:8px;padding:10px 10px 9px;display:flex;flex-direction:column;gap:2px}
+.sttiles div:nth-child(1){border-top-left-radius:20px}.sttiles div:nth-child(3){border-top-right-radius:20px}
+.sttiles div:nth-child(4){border-bottom-left-radius:20px}.sttiles div:nth-child(6){border-bottom-right-radius:20px}
+.sttiles b{font-size:19px;font-weight:700}
+.sttiles span{font-size:11px;opacity:.6;line-height:1.2}
+body.pagemode .sttiles div{background:var(--bg)}
+
+/* ================= расписание темы, одна рука, фразы, обмен темами ================= */
+.stp{display:flex;align-items:center;gap:8px;height:52px;padding:0 8px 0 14px;border-radius:16px;background:var(--key);margin-top:4px;font-size:14px;font-weight:500}
+.stp span{flex:1;opacity:.75}
+.stp em{font-style:normal;font-weight:700;font-size:17px;min-width:60px;text-align:center;font-variant-numeric:tabular-nums}
+.stp b{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;background:var(--fn);color:var(--fnText);font-size:20px;
+  transition:transform .35s var(--spring),border-radius .35s var(--spring)}
+.stp b:active{transform:scale(.85);border-radius:12px}
+body.pagemode .stp{background:var(--bg);margin:0;border-radius:6px;min-height:60px}
+body.pagemode .rows>.stp:last-child{border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+#sched:not(:empty){margin-top:6px}
+.sec2{margin-top:14px!important}
+body.pagemode [data-g=size] .sec2{display:block;font-size:13px;font-weight:600;opacity:.6;margin:16px 6px 8px}
+.tgr.ph .pt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.phx{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;flex:none;opacity:.6}
+.phx svg{width:18px;height:18px}
+.phadd{display:flex;gap:8px;margin-top:8px}
+.phadd input{flex:1;min-width:0;height:56px;border-radius:28px;border:0;outline:0;padding:0 20px;font:inherit;font-size:15px;
+  background:var(--bg);color:var(--keyText);box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .2s,border-radius .4s var(--spring)}
+.phadd input:focus{box-shadow:inset 0 0 0 2px var(--accent);border-radius:18px}
+.phadd b{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--accent);color:var(--onAccent);font-size:26px;
+  transition:transform .4s var(--spring),border-radius .4s var(--spring)}
+.phadd b:active{transform:scale(.88);border-radius:28px}
+#phrAdd .tgr{margin-top:6px}
+.tcode{font-family:ui-monospace,"Roboto Mono",monospace;font-size:13px;padding:14px 16px;border-radius:18px;background:var(--key);
+  margin-bottom:8px;word-break:break-all;opacity:.85}
+body.pagemode .tcode{background:var(--bg)}
+#shareBox .tgr{margin-top:8px}
+body.pagemode #shareBox .tgr{background:var(--bg);border-radius:22px}
+body.pagemode #phrAdd .tgr{background:var(--bg);border-radius:22px}
+.bgb svg{flex:none}
+
+/* быстрые фразы: панель и строка ввода */
+#phrPanel{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;animation:fade .3s}
+#phrPanel::-webkit-scrollbar{display:none}
+#phrList{display:flex;flex-direction:column;gap:6px;padding:2px 4px 6px}
+#phrList .card{min-height:50px;display:flex;align-items:center}
+#phrList .card.add{justify-content:center;background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 45%,transparent);color:var(--accent);font-weight:600}
+#phrList .card.add .ct{text-align:center}
+#phBar{flex:none;animation:panelIn .5s var(--spring)}
+#phBar .esin .ph{opacity:.45;font-size:14px}
+#phBar .esin .cur{display:inline-block;width:2px;height:17px;margin-left:1px;vertical-align:-3px;background:var(--accent);border-radius:1px;animation:blink 1s steps(2) infinite}
+.trx.ok{background:var(--accent);color:var(--onAccent)}
+
+/* одной рукой */
+body.one-left #keys{margin-right:17%}
+body.one-right #keys{margin-left:17%}
+#keys{transition:margin .5s var(--spring)}
+#oneBar{position:absolute;width:calc(17% - 6px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:3}
+#oneBar.on{display:flex;animation:pop .5s var(--spring)}
+body.one-left #oneBar{right:4px}
+body.one-right #oneBar{left:4px}
+#oneBar div{width:46px;height:46px;border-radius:23px;display:grid;place-items:center;background:var(--fn);color:var(--fnText);
+  transition:transform .35s var(--spring),border-radius .35s var(--spring)}
+#oneBar div:active{transform:scale(.86);border-radius:14px}
+#oneBar svg{width:22px;height:22px}
+
+/* пасхалки */
+#egg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:none}
+#egg.on{display:block}
+
+/* всплывашка */
+#toast{position:fixed;left:50%;bottom:14px;z-index:70;transform:translate(-50%,30px) scale(.9);opacity:0;pointer-events:none;
+  padding:11px 18px;border-radius:20px;background:var(--keyText);color:var(--bg);font-size:14px;font-weight:600;white-space:nowrap;
+  transition:transform .5s var(--spring),opacity .2s}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+/* иконки новых групп в приложении */
+body.pagemode [data-g=stats] .gi{border-radius:50%;background:var(--accent);color:var(--onAccent)}
+body.pagemode [data-g=phr] .gi{border-radius:18px 18px 18px 6px}
+body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(--press)}
 #setBtn.spin svg{animation:spinOnce .6s var(--spring)}
 @keyframes spinOnce{to{transform:rotate(120deg)}}
 </style>
@@ -565,6 +655,7 @@ body.previewmode #top{pointer-events:none}
   <div class="ib" id="emoBtn"></div>
   <div class="ib" id="trBtn"></div>
   <div class="ib" id="aiBtn"></div>
+  <div class="ib" id="phrBtn"></div>
   <div class="sb" id="setBtn"></div>
   <div id="sugg"></div>
   <div class="chip hidden" id="chip"><span id="chipText"></span></div>
@@ -575,6 +666,13 @@ body.previewmode #top{pointer-events:none}
   <div class="esq"><span class="esi"></span><div class="esin" id="esIn"></div><div class="trx" id="esClose"></div></div>
   <div class="esr" id="esRes"></div>
 </div>
+
+<div id="phBar" class="hidden">
+  <div class="esq"><span class="esi" id="phIco"></span><div class="esin" id="phIn"></div><div class="trx ok" id="phOk"></div><div class="trx" id="phClose"></div></div>
+</div>
+<div id="phrPanel" class="hidden"><div id="phrList"></div></div>
+<div id="oneBar"><div id="oneFlip"></div><div id="oneOff"></div></div>
+<canvas id="egg"></canvas>
 
 <div id="trBar" class="hidden">
   <div class="trh"><div class="trsrc" id="trSrc"></div><div class="trsw" id="trSwap"></div>
@@ -590,24 +688,31 @@ body.previewmode #top{pointer-events:none}
 </div>
 
 <div id="setPanel" class="hidden">
+  <section class="grp" data-g="stats"><header class="gh"><i class="gi"></i><div><b>Статистика</b><small>сколько ты напечатал</small></div></header>
+    <div class="sec">Статистика</div><div id="stats"></div></section>
   <section class="grp" data-g="look"><header class="gh"><i class="gi"></i><div><b>Внешний вид</b><small>стиль, цвет и тема</small></div></header>
     <div class="sec">Стиль</div><div class="stl" id="styles"></div>
     <div class="sec">Цвет</div><div class="sw" id="swatches"></div>
-    <div class="sec">Тема</div><div class="seg" id="modeSeg"></div></section>
+    <div class="sec">Тема</div><div class="seg" id="modeSeg"></div><div id="sched" class="rows"></div></section>
   <section class="grp" data-g="bg"><header class="gh"><i class="gi"></i><div><b>Фон</b><small>своя фотка под клавишами</small></div></header>
     <div class="sec">Фон</div><div class="bgr" id="bgRow"></div><div id="blurBox"></div></section>
   <section class="grp" data-g="size"><header class="gh"><i class="gi"></i><div><b>Размер клавиш</b><small>от мини до больших</small></div></header>
-    <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div></section>
+    <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div>
+    <div class="sec sec2">Одной рукой</div><div class="seg" id="oneSeg"></div></section>
+  <section class="grp" data-g="phr"><header class="gh"><i class="gi"></i><div><b>Быстрые фразы</b><small>кнопка 💬 на клавиатуре</small></div></header>
+    <div class="sec">Быстрые фразы</div><div id="phrSet" class="rows"></div><div id="phrAdd"></div></section>
   <section class="grp" data-g="t9"><header class="gh"><i class="gi"></i><div><b>Т9 и набор</b><small>подсказки, свайп, автозамена</small></div></header>
     <div class="sec">Т9</div><div id="t9" class="rows"></div></section>
   <section class="grp" data-g="sound"><header class="gh"><i class="gi"></i><div><b>Звук клавиш</b><small>готовые или свой файл</small></div></header>
     <div class="sec">Звук клавиш</div><div class="snd" id="sounds"></div><div id="volBox" class="rows"></div></section>
   <section class="grp" data-g="font"><header class="gh"><i class="gi"></i><div><b>Шрифт</b><small>или загрузи свой .ttf</small></div></header>
     <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div><div id="fontMine" class="rows"></div></section>
-  <section class="grp" data-g="fx"><header class="gh"><i class="gi"></i><div><b>Клавиши и эффекты</b><small>цифры и снег</small></div></header>
+  <section class="grp" data-g="fx"><header class="gh"><i class="gi"></i><div><b>Клавиши и эффекты</b><small>цифры, снег и пасхалки</small></div></header>
     <div class="sec">Клавиши и эффекты</div><div id="fx" class="rows"></div></section>
   <section class="grp" data-g="perf"><header class="gh"><i class="gi"></i><div><b>Скорость</b><small>если старый телефон тормозит</small></div></header>
     <div class="sec">Скорость</div><div id="perf" class="rows"></div></section>
+  <section class="grp" data-g="share"><header class="gh"><i class="gi"></i><div><b>Темы от комьюнити</b><small>поделись своей темой кодом</small></div></header>
+    <div class="sec">Темы от комьюнити</div><div id="shareBox"></div></section>
 </div>
 
 <div id="clipPanel" class="hidden">
@@ -652,7 +757,8 @@ const A = window.Android || (() => {
   // внутри приложения PRIMM: настройки, фон, шрифт и звук — через мост приложения
   const APP = window.App || (() => { try { return parent !== window ? parent.App : null; } catch (e) { return null; } })();
   if (APP && MODE) for (const k of ['haptic', 'pickBg', 'clearBg', 'getBg', 'bgVersion', 'getFont', 'fontVersion', 'fontName',
-    'pickFont', 'clearFont', 'pickSound', 'clearSound', 'soundName', 'setSound', 'click', 'getCfg', 'setCfg', 'theme'])
+    'pickFont', 'clearFont', 'pickSound', 'clearSound', 'soundName', 'setSound', 'click', 'getCfg', 'setCfg', 'theme',
+    'getKV', 'setKV', 'copyText', 'readClip', 'share'])
     if (typeof APP[k] === 'function') m[k] = (...a) => APP[k](...a);
   return m;
 })();
@@ -669,6 +775,12 @@ const ICON = {
   clip: S('<rect x="5" y="5" width="14" height="16" rx="3"/><path d="M9 3h6v4H9z"/>', true),
   close: S('<path d="M6 6l12 12M18 6L6 18"/>', true),
 };
+ICON.phr = S('<path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-4 4v-4H7a3 3 0 0 1-3-3z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>', true);
+ICON.check = S('<path d="M5 12.5l4.5 4.5L19 7.5"/>', true);
+ICON.flip = S('<path d="M7 7h11l-3-3M17 17H6l3 3"/>', true);
+ICON.expand = S('<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>', true);
+ICON.copy = S('<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>', true);
+ICON.share = S('<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>', true);
 ICON.search = S('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>', true);
 const ENTER = {
   enter: S('<path d="M19 7v4H5.83l3.58-3.59L8 6l-6 6 6 6 1.41-1.41L5.83 13H21V7z"/>'),
@@ -796,11 +908,12 @@ function applyCase() {
 const topEl = $('top');
 const tr = { on: false, buf: '', to: 'en', id: 0, out: '', outFor: null, status: '', t: 0, req: {}, wantCommit: false };
 const OUT = {
-  type(t) { if (es.on) { es.q += t; esChanged(); return; } lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
-  backspace() { if (es.on) { es.q = Array.from(es.q).slice(0, -1).join(''); esChanged(); return; } if (aiUndo) aiHide(); if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
-  enter() { if (es.on) { esPick(es.res[0]); return; } lastCorr = null; if (tr.on) trCommit(); else A.enter(); },
+  type(t) { if (ph.on) { ph.q += t; phChanged(); return; } if (es.on) { es.q += t; esChanged(); return; } if (!tr.on) track(t); lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
+  backspace() { if (ph.on) { ph.q = Array.from(ph.q).slice(0, -1).join(''); phChanged(); return; } if (!tr.on) tail = Array.from(tail).slice(0, -1).join(''); if (es.on) { es.q = Array.from(es.q).slice(0, -1).join(''); esChanged(); return; } if (aiUndo) aiHide(); if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
+  enter() { if (ph.on) { phSave(); return; } if (es.on) { esPick(es.res[0]); return; } if (!tr.on) track('\n'); lastCorr = null; if (tr.on) trCommit(); else A.enter(); },
   replace(len, text) {
-    if (es.on) return;
+    if (es.on || ph.on) return;
+    if (!tr.on) { tail = tail.slice(0, Math.max(0, tail.length - len)); track(text, true); }
     if (tr.on) { tr.buf = tr.buf.slice(0, tr.buf.length - len) + text; trChanged(); }
     else if (A.replaceWord) A.replaceWord(len, text);
   },
@@ -1024,7 +1137,7 @@ function computeSug(word) {
   }
   return { list, fix };
 }
-function onWord(w, p) { if (!tr.on && !es.on) { prevWord = p || ''; setWord(w); } }
+function onWord(w, p) { if (!tr.on && !es.on && !ph.on) { prevWord = p || ''; setWord(w); } }
 function setWord(w) {
   if (w.toLowerCase() !== noFix) noFix = '';
   curWord = w;
@@ -1083,6 +1196,7 @@ function pressSpace() {
     const orig = curWord, fixed = fixTarget;
     OUT.replace(curWord.length, fixed + ' ');
     lastCorr = { orig, fixed };
+    stat('fix');
     learn(fixed, prevWord);
     const sp = keysEl.querySelector('.space');
     if (sp) { sp.classList.remove('fixed'); void sp.offsetWidth; sp.classList.add('fixed'); }
@@ -1391,6 +1505,257 @@ function applySnow() {
 }
 
 // =====================================================================
+// СТАТИСТИКА: сколько слов и символов напечатано (хранится на телефоне, никуда не уходит)
+// =====================================================================
+let tail = '', inWord = false;
+let ST = null;
+function stLoad() {
+  if (ST) return ST;
+  try { ST = JSON.parse((A.getKV ? A.getKV('stats') : store('stats')) || 'null'); } catch (e) {}
+  if (!ST || typeof ST !== 'object') ST = {};
+  ST = Object.assign({ w: 0, c: 0, fix: 0, emo: 0, sw: 0, since: Date.now(), days: {} }, ST);
+  return ST;
+}
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+let stT = 0;
+function stSave() {
+  clearTimeout(stT); stT = 0;
+  if (!ST || MODE) return;
+  const keys = Object.keys(ST.days).sort();                // храним последние 60 дней
+  for (const k of keys.slice(0, Math.max(0, keys.length - 60))) delete ST.days[k];
+  const v = JSON.stringify(ST);
+  if (A.setKV) A.setKV('stats', v); else store('stats', v);
+}
+function stat(k, n = 1) {
+  if (MODE) return;
+  const s = stLoad(), d = dayKey();
+  s[k] = (s[k] || 0) + n;
+  if (k === 'w' || k === 'c') { const day = s.days[d] || (s.days[d] = { w: 0, c: 0 }); day[k] += n; }
+  if (!stT) stT = setTimeout(stSave, 3000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden) stSave(); });
+const EMO_RE = /\p{Extended_Pictographic}/gu, LETTER_RE = /[\p{L}\p{N}]/u;
+function track(t, isFix) {
+  if (MODE) return;
+  if (!isFix) {
+    stat('c', Array.from(t.replace(/\s/g, '')).length || 0);
+    const em = t.match(EMO_RE); if (em) stat('emo', em.length);
+  }
+  for (const ch of t) {
+    if (LETTER_RE.test(ch)) { inWord = true; tail += ch; continue; }
+    if (inWord) { stat('w'); checkEgg(tail); }
+    inWord = false;
+    tail += ch;
+  }
+  if (tail.length > 80) tail = tail.slice(-60);
+}
+function renderStats() {
+  const box = $('stats'); if (!box) return;
+  if (MODE) ST = null;                                     // в приложении — всегда свежие цифры от клавиатуры
+  const s = stLoad(), days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push([d, (s.days[dayKey(d)] || { w: 0 }).w]); }
+  const max = Math.max(10, ...days.map(x => x[1])), today = days[6][1];
+  const week = days.reduce((a, x) => a + x[1], 0);
+  const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+  const fmt = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace('.0', '') + 'K' : String(n);
+  const words = n => { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'слово' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'слова' : 'слов'; };
+  box.innerHTML = `<div class="sthero"><b>${fmt(today)}</b><span>${words(today)} сегодня</span></div>
+    <div class="stbars">${days.map(([d, w], i) => `<div class="${i === 6 ? 'now' : ''}"><i style="--h:${Math.max(4, w / max * 100)}%;--d:${i * 50}ms"></i><span>${WD[d.getDay()]}</span></div>`).join('')}</div>
+    <div class="sttiles">
+      <div><b>${fmt(week)}</b><span>за неделю</span></div>
+      <div><b>${fmt(s.w)}</b><span>слов всего</span></div>
+      <div><b>${fmt(s.c)}</b><span>символов</span></div>
+      <div><b>${fmt(s.fix)}</b><span>опечаток исправлено</span></div>
+      <div><b>${fmt(s.sw)}</b><span>слов свайпом</span></div>
+      <div><b>${fmt(s.emo)}</b><span>эмодзи</span></div>
+    </div>`;
+}
+
+// =====================================================================
+// ПАСХАЛКИ: написал "люблю" — летят сердечки, "с днём рождения" — конфетти…
+// =====================================================================
+const EGGS = [
+  { re: /(люблю|обожаю тебя|love you|i love|❤️|<3)$/, kind: 'rise', em: ['❤️', '💖', '💕', '💗', '💘'] },
+  { re: /(с (днем|днём) рождения|с др|happy birthday|hbd|с днюхой)$/, kind: 'confetti', em: ['🎂', '🎉', '🎈', '🥳', '🎁'] },
+  { re: /(ура+|урра+|yay+|hooray|поздравляю|congrats|congratulations)$/, kind: 'burst', em: ['🎉', '✨', '🎊', '⭐'] },
+  { re: /(а?(ха){2,}х?|(ах){2,}а?|lol|lmao|ржу|ору)$/, kind: 'fall', em: ['😂', '🤣', '😆'] },
+  { re: /(огонь|имба|fire|lit|🔥)$/, kind: 'rise', em: ['🔥', '🔥', '💥'] },
+  { re: /(спокойной ночи|доброй ночи|сладких снов|good night|gn)$/, kind: 'twinkle', em: ['🌙', '⭐', '✨', '💤'] },
+  { re: /(с новым годом|happy new year|с нг)$/, kind: 'fall', em: ['❄️', '🎄', '✨', '🎆'] },
+  { re: /(деньги|money|богатство|💸)$/, kind: 'fall', em: ['💸', '💰', '💵'] },
+];
+let eggAt = -1e9, eggRaf = 0;
+function checkEgg(t) {
+  if (!cfg.eggs || cfg.lite || MODE === 'settings') return;
+  if (performance.now() - eggAt < 6000) return;
+  const low = t.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+  for (const e of EGGS) {
+    const m = low.match(e.re);
+    if (!m) continue;
+    const i = m.index;                                     // слово должно начинаться с начала слова
+    if (i > 0 && LETTER_RE.test(low[i - 1])) continue;
+    eggAt = performance.now();
+    playEgg(e);
+    return;
+  }
+}
+const eggImg = {};
+function emojiImg(em, px) {
+  const k = em + px;
+  if (eggImg[k]) return eggImg[k];
+  const c = document.createElement('canvas'); c.width = c.height = px * 1.3;
+  const x = c.getContext('2d'); x.font = `${px}px "Noto Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(em, c.width / 2, c.height / 2 + px * .05);
+  return (eggImg[k] = c);
+}
+function playEgg(e) {
+  const cv = $('egg'), dpr = Math.min(2, devicePixelRatio || 1);
+  const W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = Math.random, P = [], COL = ['#FF5C8A', '#FFC24B', '#4BD0A0', '#5B8CFF', '#B57BFF', '#FF8A3D'];
+  const n = e.kind === 'confetti' ? 70 : e.kind === 'burst' ? 46 : 26;
+  for (let i = 0; i < n; i++) {
+    const em = e.em[i % e.em.length], sz = 22 + R() * 20, p = { em, sz, r: R() * 6.28, vr: (R() - .5) * 4, life: 0, delay: R() * .5 };
+    if (e.kind === 'rise') Object.assign(p, { x: R() * W, y: H + 30, vx: (R() - .5) * 30, vy: -(H * .7 + R() * H * .6), sway: R() * 6.28 });
+    else if (e.kind === 'fall' || e.kind === 'twinkle') Object.assign(p, { x: R() * W, y: -30 - R() * 40, vx: (R() - .5) * 40, vy: H * .55 + R() * H * .5, sway: R() * 6.28, delay: R() * .7 });
+    else if (e.kind === 'burst') { const a = R() * 6.28, v = 180 + R() * 320; Object.assign(p, { x: W / 2, y: H * .6, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220, grav: 520, delay: R() * .08 }); }
+    else { const a = -1.57 + (R() - .5) * 1.6, v = 320 + R() * 380, side = i % 2 ? W * .15 : W * .85;      // конфетти из двух "хлопушек"
+      Object.assign(p, { x: side, y: H, vx: Math.cos(a) * v * (i % 2 ? 1 : -1) * .6 + (i % 2 ? 60 : -60), vy: Math.sin(a) * v, grav: 560, delay: R() * .15,
+        rect: i % 3 !== 0, col: COL[i % COL.length], w: 6 + R() * 6, h: 10 + R() * 8 }); }
+    if (e.kind === 'twinkle') p.tw = R() * 6.28;
+    P.push(p);
+  }
+  cv.classList.add('on');
+  cancelAnimationFrame(eggRaf);
+  const T = 2.4, t0 = performance.now();
+  let last = t0;
+  const step = now => {
+    const t = (now - t0) / 1000, dt = Math.min(.05, (now - last) / 1000); last = now;
+    g.clearRect(0, 0, W, H);
+    for (const p of P) {
+      if (t < p.delay) continue;
+      p.life += dt;
+      if (p.grav) p.vy += p.grav * dt;
+      p.x += (p.vx + (p.sway !== undefined ? Math.sin(p.life * 3 + p.sway) * 40 : 0)) * dt;
+      p.y += p.vy * dt * (e.kind === 'rise' ? Math.max(.25, 1 - p.life * .35) : 1);
+      p.r += p.vr * dt;
+      const fade = Math.min(1, p.life * 6) * Math.min(1, Math.max(0, (T - t) / .5));
+      let sc = Math.min(1, p.life * 5) * (e.kind === 'twinkle' ? .75 + .25 * Math.sin(p.life * 8 + p.tw) : 1);
+      g.globalAlpha = fade;
+      g.save(); g.translate(p.x, p.y); g.rotate(e.kind === 'confetti' || e.kind === 'burst' ? p.r : Math.sin(p.r) * .3); g.scale(sc, sc);
+      if (p.rect) { g.fillStyle = p.col; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      else { const im = emojiImg(p.em, Math.round(p.sz)); g.drawImage(im, -im.width / 2, -im.height / 2); }
+      g.restore();
+    }
+    g.globalAlpha = 1;
+    if (t < T) eggRaf = requestAnimationFrame(step);
+    else { g.clearRect(0, 0, W, H); cv.classList.remove('on'); }
+  };
+  eggRaf = requestAnimationFrame(step);
+}
+
+// =====================================================================
+// ОДНОЙ РУКОЙ: клавиатура прижимается к краю
+// =====================================================================
+function applyOne() {
+  const on = cfg.one !== 'off' && !MODE;
+  document.body.classList.toggle('one-left', on && cfg.one === 'left');
+  document.body.classList.toggle('one-right', on && cfg.one === 'right');
+  frostSoon && frostSoon();
+  placeOneBar();
+}
+function placeOneBar() {
+  const b = $('oneBar'), on = cfg.one !== 'off' && !MODE && !panel;
+  b.classList.toggle('on', on);
+  if (!on) return;
+  b.style.top = keysEl.offsetTop + 'px';
+  b.style.height = keysEl.offsetHeight + 'px';
+}
+$('oneFlip').addEventListener('click', () => { A.haptic(); cfg.one = cfg.one === 'left' ? 'right' : 'left'; store('cfg', JSON.stringify(cfg)); applyOne(); });
+$('oneOff').addEventListener('click', () => { A.haptic(); cfg.one = 'off'; store('cfg', JSON.stringify(cfg)); applyOne(); });
+addEventListener('resize', () => placeOneBar());
+
+// =====================================================================
+// БЫСТРЫЕ ФРАЗЫ: кнопка 💬 — свои шаблоны в одно касание
+// =====================================================================
+const ph = { on: false, q: '' };
+function renderPhr() {
+  $('phrList').innerHTML = cfg.phr.map((p, i) =>
+    `<div class="card" data-ph="${i}" style="animation-delay:${Math.min(i, 10) * 30}ms"><div class="ct">${esc(p)}</div><div class="x" data-phdel="${i}">${ICON.close}</div></div>`).join('')
+    + `<div class="card add" data-phnew><div class="ct">＋ Новая фраза</div></div>`;
+}
+$('phrList').addEventListener('click', e => {
+  const del = e.target.closest('[data-phdel]'), it = e.target.closest('[data-ph]');
+  A.haptic();
+  if (del) { const n = +del.dataset.phdel; cfg.phr = cfg.phr.filter((_, i) => i !== n); store('cfg', JSON.stringify(cfg)); renderPhr(); return; }
+  if (e.target.closest('[data-phnew]')) { openPh(true); return; }
+  if (it) { OUT.type(cfg.phr[+it.dataset.ph]); openPanel(false); }
+});
+function openPh(on) {
+  ph.on = on; ph.q = '';
+  if (on && panel) openPanel(false);
+  $('phBar').classList.toggle('hidden', !on);
+  applySize(); setWord(''); phChanged();
+}
+function phChanged() {
+  if (!ph.on) return;
+  $('phIn').innerHTML = (ph.q ? esc(ph.q) : '<span class="ph">Напиши фразу и нажми ✓</span>') + '<span class="cur"></span>';
+  autoCaps(!ph.q || /[.!?]\s*$/.test(ph.q), true);
+}
+function phSave() {
+  const t = ph.q.trim();
+  if (t) { cfg.phr = [...cfg.phr, t]; store('cfg', JSON.stringify(cfg)); }
+  openPh(false);
+  openPanel('phr');
+}
+$('phOk').addEventListener('click', () => { A.haptic(); phSave(); });
+$('phClose').addEventListener('click', () => { A.haptic(); openPh(false); });
+
+// =====================================================================
+// ТЕМЫ ОТ КОМЬЮНИТИ: вся тема — в коротком коде, им можно поделиться
+// =====================================================================
+const FONT_IDS = ['system', 'nunito', 'comfortaa', 'unbounded', 'mono', 'caveat'];
+const SOUND_IDS = { includes: id => SOUNDS.some(x => x[0] === id) };
+function themeCode() {
+  const font = FONT_IDS.includes(cfg.font) ? cfg.font : 'system', snd = SOUND_IDS.includes(cfg.sound) ? cfg.sound : 'off';
+  return ['PRIMM', cfg.style, cfg.color, cfg.mode, font, cfg.blur, snd, cfg.vol, (cfg.snow ? 's' : '') + (cfg.digits ? 'd' : '') || '0'].join('-');
+}
+function applyThemeCode(txt) {
+  const m = String(txt || '').match(/PRIMM-([a-z0-9]+)-([a-z]+)-([a-z]+)-([a-z]+)-(\d+)-([a-z]+)-(\d+)-([sd0]+)/i);
+  if (!m) return false;
+  const [, st, col, mode, font, blur, snd, vol, fl] = m;
+  if (!STYLES.some(x => x.id === st) || !PRESETS.some(x => x.id === col) || !MODES.some(x => x[0] === mode)) return false;
+  Object.assign(cfg, { style: st, color: col, mode, font: FONT_IDS.includes(font) ? font : 'system',
+    blur: Math.min(100, +blur), sound: SOUND_IDS.includes(snd) ? snd : 'off', vol: Math.max(5, Math.min(100, +vol)),
+    snow: fl.includes('s'), digits: fl.includes('d') });
+  saveCfg(); applySound(); applySnow(); lastSig = ''; render();
+  return true;
+}
+function toast(t) {
+  let el = $('toast');
+  if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); }
+  el.textContent = t; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+const LOCAL_ACT = {
+  addPhrase() { openPanel(false); openPh(true); },
+  addPhraseApp() {
+    const i = $('phInput'), t = i && i.value.trim();
+    if (!t) { i && i.focus(); return; }
+    cfg.phr = [...cfg.phr, t]; saveCfg();
+  },
+  copyTheme() { if (A.copyText) A.copyText(themeCode()); if (!MODE) toast('Код темы скопирован'); },
+  shareTheme() { if (A.share) A.share('Моя тема для клавиатуры PRIMM 🎨\nВставь код в настройках → «Темы от комьюнити»:\n' + themeCode()); },
+  pasteTheme() {
+    let t = '';
+    if (A.readClip) t = A.readClip();
+    else { try { t = JSON.parse(A.getClips())[0] || ''; } catch (e) {} }
+    toast(applyThemeCode(t) ? 'Тема применена ✨' : 'В буфере нет кода темы PRIMM');
+  },
+};
+
+// =====================================================================
 // ПОИСК ЭМОДЗИ: печатаешь "змея", "ржака", "heart" — ниже появляются эмодзи
 // =====================================================================
 const es = { on: false, q: '', res: [] };
@@ -1459,7 +1824,7 @@ function applySize() {
   const z = SIZES[cfg.size] || SIZES.m;
   document.documentElement.style.setProperty('--fs', z.fs);
   document.body.classList.toggle('mini', cfg.size === 'xs');
-  const extra = tr.on || es.on;
+  const extra = tr.on || es.on || ph.on;
   if (A.setHeight) A.setHeight(z.h + (extra ? 96 : 0), !extra);
 }
 
@@ -1598,7 +1963,7 @@ function release(e) {
 // касание в отступе страницы (у самого края) тоже ловим
 document.addEventListener('pointerdown', e => {
   // e.target.isConnected: клавиша, которую только что убрал render() (после ?123), — это не тап у края
-  if (e.target.isConnected && !keysEl.contains(e.target) && !panel && !e.target.closest('#top, #esBar, #trBar')) {
+  if (e.target.isConnected && !keysEl.contains(e.target) && !panel && !e.target.closest('#top, #esBar, #trBar, #phBar, #oneBar')) {
     keysEl.dispatchEvent(new PointerEvent('pointerdown', e));
   }
 });
@@ -1804,6 +2169,7 @@ function endSwipe(s, commit) {
   OUT.type(pre + word);
   if (shift === 1) { shift = 0; applyCase(); }
   swipeAlt = { word, alts: list.slice(1, 3) };
+  stat('sw');
   setWord(word);
 }
 window.addEventListener('pointerup', release);
@@ -1876,6 +2242,7 @@ function openPanel(name) {
   frostSoon();
   if (name && tr.on) openTr(false);
   if (name && es.on) { es.on = false; $('esBar').classList.add('hidden'); applySize(); }
+  if (name && ph.on) { ph.on = false; $('phBar').classList.add('hidden'); }
   panel = name || false;
   if (panel) { sugList = []; renderSug(); }
   keysEl.classList.toggle('hidden', !!panel);
@@ -1885,6 +2252,10 @@ function openPanel(name) {
   setBtn.classList.toggle('on', panel === 'set');
   emoPanel.classList.toggle('hidden', panel !== 'emo');
   emoBtn.classList.toggle('on', panel === 'emo');
+  $('phrPanel').classList.toggle('hidden', panel !== 'phr');
+  $('phrBtn').classList.toggle('on', panel === 'phr');
+  if (panel === 'phr') renderPhr();
+  placeOneBar();
   if (panel === 'emo') showEmoji(); else stopEmoBksp();
   if (panel === 'set') renderSettings();
   if (panel === 'clip' && clipsDirty) renderClips();
@@ -1895,7 +2266,6 @@ function togglePanel(on) { openPanel(on ? 'clip' : false); }
 clipBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'clip' ? false : 'clip'); });
 setBtn.addEventListener('click', () => {
   A.haptic();
-  if (A.openSettings && !MODE) { setBtn.classList.add('spin'); A.openSettings(); return; }   // настройки — в приложении PRIMM
   openPanel(panel === 'set' ? false : 'set');
 });
 emoBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'emo' ? false : 'emo'); });
@@ -2005,7 +2375,9 @@ const FONTS = [
 ];
 
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
-  lite: false, blur: 0, learn: true, predict: true, sound: 'off', vol: 60 };
+  lite: false, blur: 0, learn: true, predict: true, sound: 'off', vol: 60,
+  eggs: true, sched: false, from: 21, to: 7, one: 'off',
+  phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
 const CFG0 = { ...cfg };
 try { Object.assign(cfg, JSON.parse(store('cfg') || '{}')); } catch (e) {}
 // перечитать настройки (их могли поменять в приложении) и применить всё
@@ -2013,7 +2385,7 @@ function reloadCfg() {
   let c = null;
   try { c = JSON.parse(store('cfg') || '{}'); } catch (e) { return; }
   cfg = Object.assign({ ...CFG0 }, c);
-  loadFont(); applyTheme(); applySize(); applySnow(); applySound();
+  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne();
   lastSig = ''; render();
   if (panel === 'set' || MODE === 'settings') renderSettings();
 }
@@ -2056,6 +2428,10 @@ const cv = document.createElement('canvas').getContext('2d');
 const toHex = css => { cv.fillStyle = '#000'; cv.fillStyle = css; return cv.fillStyle; };
 
 function isDark() {
+  if (cfg.sched) {
+    const h = new Date().getHours(), a = cfg.from, b = cfg.to;
+    return a > b ? (h >= a || h < b) : a < b ? (h >= a && h < b) : false;
+  }
   if (cfg.mode !== 'auto') return cfg.mode === 'dark';
   return sys ? !!sys.night : matchMedia('(prefers-color-scheme: dark)').matches;
 }
@@ -2116,6 +2492,23 @@ function renderSettings() {
   $('fx').innerHTML =
     `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="snow"><div>Снег ❄️<small>новогодний снегопад</small></div><div class="tg ${cfg.snow ? 'on' : ''}"></div></div>`;
+  $('fx').innerHTML += `<div class="tgr" data-tg="eggs"><div>Пасхалки 🎉<small>«люблю», «с днём рождения», «ахах»…</small></div><div class="tg ${cfg.eggs ? 'on' : ''}"></div></div>`;
+  const hh = h => String(h).padStart(2, '0') + ':00';
+  $('sched').innerHTML = `<div class="tgr" data-tg="sched"><div>Тёмная по расписанию<small>${cfg.sched ? 'с ' + hh(cfg.from) + ' до ' + hh(cfg.to) : 'вечером тёмная, днём светлая'}</small></div><div class="tg ${cfg.sched ? 'on' : ''}"></div></div>`
+    + (cfg.sched ? `<div class="stp"><span>Тёмная с</span><b data-sch="from,-1">−</b><em>${hh(cfg.from)}</em><b data-sch="from,1">+</b></div>
+       <div class="stp"><span>Светлая с</span><b data-sch="to,-1">−</b><em>${hh(cfg.to)}</em><b data-sch="to,1">+</b></div>` : '');
+  $('oneSeg').innerHTML = [['off', 'Выкл'], ['left', 'Левой'], ['right', 'Правой']].map(([id, n]) =>
+    `<div class="${cfg.one === id ? 'sel' : ''}" data-one="${id}">${n}</div>`).join('');
+  $('phrSet').innerHTML = cfg.phr.map((p, i) =>
+    `<div class="tgr ph"><div class="pt">${esc(p)}</div><div class="phx" data-phdel="${i}">${ICON.close}</div></div>`).join('');
+  $('phrAdd').innerHTML = MODE === 'settings'
+    ? `<div class="phadd"><input id="phInput" maxlength="300" placeholder="Новая фраза…" enterkeyhint="done"><b data-act="addPhraseApp">＋</b></div>`
+    : `<div class="tgr btn" data-act="addPhrase">＋ Новая фраза</div>`;
+  $('shareBox').innerHTML = `<div class="tcode">${themeCode()}</div><div class="bgr">`
+    + `<div class="bgb" data-act="copyTheme">${ICON.copy}Скопировать</div>`
+    + (A.share ? `<div class="bgb" data-act="shareTheme">${ICON.share}Отправить</div>` : '')
+    + `</div><div class="tgr btn" data-act="pasteTheme">Применить тему из буфера</div>`;
+  renderStats();
   $('modeSeg').innerHTML = MODES.map(([id, n]) =>
     `<div class="${cfg.mode === id ? 'sel' : ''}" data-m="${id}">${n}</div>`).join('');
   $('fonts').innerHTML = FONTS.map(f =>
@@ -2139,6 +2532,7 @@ setPanel.addEventListener('click', e => {
   if (act) {
     A.haptic();
     const a = act.dataset.act;
+    if (LOCAL_ACT[a]) { LOCAL_ACT[a](); return; }
     if (A[a]) A[a]();
     if (a === 'clearSound' && cfg.sound === 'custom') { cfg.sound = 'click'; saveCfg(); applySound(); }
     if (a === 'clearFont') { fontVer = -1; setTimeout(() => { loadFont(); renderSettings(); }, 60); }
@@ -2150,6 +2544,14 @@ setPanel.addEventListener('click', e => {
     if (A.click) setTimeout(() => A.click(0, true), 60);   // послушать выбранный звук
     return;
   }
+  const sch = e.target.closest('[data-sch]'), one = e.target.closest('[data-one]'), phd = e.target.closest('[data-phdel]');
+  if (sch) {
+    A.haptic();
+    const [k, d] = sch.dataset.sch.split(',');
+    cfg[k] = (cfg[k] + +d + 24) % 24; saveCfg(); return;
+  }
+  if (one) { A.haptic(); cfg.one = one.dataset.one; saveCfg(); applyOne(); return; }
+  if (phd) { A.haptic(); const n = +phd.dataset.phdel; cfg.phr = cfg.phr.filter((_, i) => i !== n); saveCfg(); return; }
   if (e.target.closest('[data-forget]')) {
     if (!udSize()) return;
     A.haptic(); udForget(); renderSettings(); return;
@@ -2187,6 +2589,7 @@ setPanel.addEventListener('input', e => {
   cfg.blur = v;
   clearTimeout(blurT); blurT = setTimeout(() => makeFrost(true), 140);
 });
+setPanel.addEventListener('keydown', e => { if (e.target.id === 'phInput' && e.key === 'Enter') LOCAL_ACT.addPhraseApp(); });
 // громкость звука клавиш
 setPanel.addEventListener('input', e => {
   if (e.target.id !== 'volR') return;
@@ -2339,7 +2742,7 @@ function setMode(m) {
   render();
 }
 function autoCaps(on, local) {
-  if ((tr.on || es.on) && !local) return;
+  if ((tr.on || es.on || ph.on) && !local) return;
   if (shift === 2 || layer !== 'abc') return;
   shift = on ? 1 : 0;
   applyCase();
@@ -2349,9 +2752,19 @@ loadFont();
 applyTheme();
 applySize();
 applySound();
+// кнопка фраз, иконки
+const phrBtn = $('phrBtn');
+phrBtn.innerHTML = ICON.phr;
+phrBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'phr' ? false : 'phr'); });
+$('phIco').innerHTML = ICON.phr; $('phOk').innerHTML = ICON.check; $('phClose').innerHTML = ICON.close;
+$('oneFlip').innerHTML = ICON.flip; $('oneOff').innerHTML = ICON.expand;
+// тёмная по расписанию: раз в минуту проверяем время
+let lastDark = isDark();
+setInterval(() => { const d = isDark(); if (d !== lastDark) { lastDark = d; applyTheme(); } }, 60000);
 applySnow();
 loadBg();
 render();
+applyOne();
 // страница настроек внутри приложения: только панель настроек на весь экран
 if (MODE && A.theme) try { const t = JSON.parse(A.theme() || 'null'); if (t) setTheme(t); } catch (e) {}
 if (MODE === 'settings') {
@@ -2368,6 +2781,9 @@ if (MODE === 'settings') {
     font: '<path d="M4 19L9.5 5h1L16 19M6.3 14h7.4"/><path d="M17 11.5c.6-.7 1.4-1 2.3-1 1.5 0 2.2.9 2.2 2.3V19M21.5 15.5c-2.7 0-4.3.6-4.3 2 0 1 .8 1.6 1.8 1.6 1.4 0 2.5-1 2.5-2.6"/>',
     fx: '<path d="M5 19L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M10 4.5l.6 1.4M19.5 14l-1.4-.6"/><path d="M15 9l1.5 1.5"/>',
     perf: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    stats: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
+    phr: '<path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-4 4v-4H7a3 3 0 0 1-3-3z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',
+    share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
   };
   document.querySelectorAll('.grp').forEach((g, i) => {
     g.querySelector('.gi').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GI[g.dataset.g]}</svg>`;
