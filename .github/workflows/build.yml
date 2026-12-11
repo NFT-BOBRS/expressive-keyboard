@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      telegram:
+        description: "Отправить APK в Telegram-канал"
+        type: boolean
+        default: true
 permissions:
   contents: write
 jobs:
@@ -31,3 +36,24 @@ jobs:
             PRIMM.apk
             PRIMM-64bit.apk
             PRIMM-32bit.apk
+
+      # APK в Telegram-канал: если в сообщении коммита есть #release (или ручной запуск с галочкой).
+      # Нужны секреты репозитория TG_BOT_TOKEN (бот из @BotFather, админ канала) и TG_CHAT_ID (@имя_канала или -100…)
+      - name: Telegram
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          MSG: ${{ github.event.head_commit.message }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' && inputs.telegram }}
+        run: |
+          if [ -z "$TG_BOT_TOKEN" ] || [ -z "$TG_CHAT_ID" ]; then echo "нет секретов — пропускаю"; exit 0; fi
+          case "$MSG" in *"#release"*) ;; *) [ "$MANUAL" = "true" ] || { echo "без #release — пропускаю"; exit 0; } ;; esac
+          NOTE=$(printf '%s' "$MSG" | sed -n 's/.*#release *//p' | head -1)
+          CAP="PRIMM 1.${{ github.run_number }} 🚀"
+          [ -n "$NOTE" ] && CAP="$CAP
+          $NOTE"
+          CAP="$CAP
+
+          PRIMM.apk — подходит всем (если не знаешь, что качать — этот)"
+          curl -sf -F chat_id="$TG_CHAT_ID" --form-string caption="$CAP" \
+            -F document=@PRIMM.apk "https://api.telegram.org/bot$TG_BOT_TOKEN/sendDocument" > /dev/null && echo "отправлено в Telegram"

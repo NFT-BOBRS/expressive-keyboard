@@ -1942,6 +1942,18 @@ function releaseAll() {
   for (const s of active.values()) { clearTimeout(s.t); clearInterval(s.r); s.el.classList.remove('down', 'pop'); }
   active.clear();
 }
+// клавиатуру показали снова (в том числе в другом приложении): сбросить всё "застрявшее"
+// и проверить, что экран перерисовывается; если кадров нет — просим Android разбудить WebView
+let wakeN = 0;
+function wake() {
+  releaseAll();
+  if (panel === 'set' && !MODE) renderSettings();
+  keysEl.querySelectorAll('.down,.pop').forEach(el => el.classList.remove('down', 'pop'));
+  const n = ++wakeN;
+  let drawn = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => { drawn = true; }));
+  setTimeout(() => { if (!drawn && n === wakeN && A.stuck) A.stuck(); }, 900);
+}
 window.addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', releaseAll);
 

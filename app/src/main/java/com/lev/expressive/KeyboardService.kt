@@ -217,9 +217,39 @@ class KeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        wakeWeb()
         grabClip()
         syncState()
+        js("wake && wake()")       // сбросить зависшие нажатия и проверить, что клавиатура перерисовывается
         watchdog()
+    }
+
+    // переключились в другое приложение, не закрыв клавиатуру: WebView мог "уснуть" и перестать
+    // перерисовываться (буквы печатаются, а язык/символы на экране не меняются) — будим его
+    override fun onWindowShown() {
+        super.onWindowShown()
+        wakeWeb()
+    }
+
+    private fun wakeWeb() {
+        val w = web ?: return
+        w.onResume()
+        w.resumeTimers()
+        w.invalidate()
+    }
+
+    private var stuckAt = 0L
+
+    // JS сообщил, что кадры не рисуются: сначала "передёргиваем" WebView, при повторе — пересоздаём
+    private fun onStuck() {
+        val w = web ?: return
+        if (!isInputViewShown) return            // клавиатура скрыта — кадров и не должно быть
+        val now = System.currentTimeMillis()
+        if (now - stuckAt < 5000) { stuckAt = 0L; recreateWeb(); return }
+        stuckAt = now
+        w.visibility = View.INVISIBLE
+        w.onResume(); w.resumeTimers()
+        main.post { w.visibility = View.VISIBLE; w.requestLayout(); w.invalidate(); js("wake && wake()") }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -394,6 +424,8 @@ class KeyboardService : InputMethodService() {
         @JavascriptInterface fun copyText(t: String) {
             main.post { try { clipboard.setPrimaryClip(android.content.ClipData.newPlainText("PRIMM", t)) } catch (e: Exception) {} }
         }
+
+        @JavascriptInterface fun stuck() { main.post { onStuck() } }
 
         // ---- настройки: общие для клавиатуры и приложения ----
         @JavascriptInterface fun getCfg(): String = prefs.getString("cfg", "") ?: ""
