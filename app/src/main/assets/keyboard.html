@@ -663,7 +663,37 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
 #sugg .xtra.fancy i{display:grid;place-items:center;opacity:.7}
 #sugg .xtra.fancy i svg{width:16px;height:16px}
 #sugg .xtra:active{transform:scale(.96)}
-body.incog #setBtn::after{content:"🕶";position:absolute;right:-4px;bottom:-3px;font-size:13px;line-height:1;font-family:"Noto Color Emoji"}
+#menuBtn{position:relative}
+#menuBtn[data-badge]:not([data-badge=""])::after{content:attr(data-badge);position:absolute;right:-5px;bottom:-4px;min-width:18px;height:18px;padding:0 3px;
+  border-radius:9px;background:var(--accent);color:var(--onAccent);font-size:11px;line-height:18px;text-align:center;font-family:"Noto Color Emoji",var(--font);box-sizing:border-box}
+#menuBtn svg{transition:transform .5s var(--spring)}
+#menuBtn.on svg{transform:rotate(45deg) scale(.92)}
+#menuBtn.back svg{transform:rotate(-90deg) scale(.9)}
+/* все кнопки — в одной: на верхней панели остаётся только меню */
+#top>.ib:not(#menuBtn),#top>#setBtn{display:none}
+/* меню */
+#menuPanel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:4px 6px 8px;animation:fade .25s}
+#menuGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.mt{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;animation:pop .5s var(--spring) backwards}
+.mt .mi{width:54px;height:54px;display:grid;place-items:center;background:var(--fn);color:var(--fnText);border-radius:20px;
+  transition:border-radius .45s var(--spring),transform .4s var(--spring),background .2s}
+.mt .mi svg{width:24px;height:24px}
+.mt .mi .fa{font-size:24px}
+.mt:active .mi{transform:scale(.88);border-radius:27px}
+.mt:nth-child(4n+1) .mi{border-radius:50%}
+.mt:nth-child(4n+2) .mi{border-radius:20px 20px 20px 8px}
+.mt:nth-child(4n+3) .mi{border-radius:16px}
+.mt:nth-child(4n) .mi{border-radius:24px 8px}
+.mt.acc .mi{background:var(--accent);color:var(--onAccent)}
+.mt.on .mi{background:var(--accent);color:var(--onAccent)}
+#menuQuick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.mq{height:40px;padding:0 14px;border-radius:20px;display:flex;align-items:center;gap:6px;background:var(--key);font-size:13.5px;font-weight:600;
+  animation:pop .5s var(--spring) backwards;transition:background .2s,color .2s,border-radius .45s var(--spring),transform .35s var(--spring)}
+.mq.on{background:var(--accent);color:var(--onAccent);border-radius:12px}
+.mq:active{transform:scale(.92)}
+.st-matte .mq,.st-glass .mq{background:color-mix(in srgb,var(--key) 72%,transparent)}
+.st-matte .mq.on,.st-glass .mq.on{background:var(--accent);color:var(--onAccent)}
+body.hasbg .mt{text-shadow:0 0 8px var(--bg),0 0 3px var(--bg)}
 .eg.kao{grid-template-columns:repeat(3,1fr)}
 .eg.kao .em,.em.kw{font-size:14px!important;font-family:system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 .em.kw{grid-column:span 3}
@@ -712,6 +742,7 @@ body.lite #live *{animation:none!important}
 <div id="pv"></div>
 
 <div id="top">
+  <div class="ib" id="menuBtn"></div>
   <div class="ib" id="clipBtn"></div>
   <div class="ib" id="emoBtn"></div>
   <div class="ib" id="trBtn"></div>
@@ -734,6 +765,7 @@ body.lite #live *{animation:none!important}
 </div>
 <div id="phrPanel" class="hidden"><div id="phrList"></div></div>
 <div id="fntPanel" class="hidden"><div id="fntList"></div></div>
+<div id="menuPanel" class="hidden"><div id="menuGrid"></div><div id="menuQuick"></div></div>
 <div id="oneBar"><div id="oneFlip"></div><div id="oneOff"></div></div>
 <canvas id="egg"></canvas>
 
@@ -1898,6 +1930,7 @@ function setFancy(id) {
   fancy = id || null;
   $('fntBtn').classList.toggle('on', !!fancy);
   $('fntBtn').innerHTML = `<b class="fa">${fancy ? esc(fancyMap('A', fancy)) : '𝒜'}</b>`;
+  menuBadge();
   if (panel === 'fnt') openPanel(false);
   sugSig = ''; setWord(curWord);
 }
@@ -2039,7 +2072,7 @@ function checkAch() {
 let incogAuto = false;
 function isIncog() { return !!cfg.incog || incogAuto; }
 function setIncogAuto(v) { incogAuto = !!v; applyIncog(); }
-function applyIncog() { document.body.classList.toggle('incog', isIncog()); if (A.setIncog) A.setIncog(isIncog()); }
+function applyIncog() { document.body.classList.toggle('incog', isIncog()); if (A.setIncog) A.setIncog(isIncog()); menuBadge(); }
 
 // =====================================================================
 // ЖИВОЙ ФОН: Галактика, Северное сияние, Сакура — анимация целиком на видеокарте
@@ -2115,6 +2148,46 @@ function applyLive(force) {
 }
 let liveRT = 0;
 addEventListener('resize', () => { clearTimeout(liveRT); liveRT = setTimeout(() => applyLive(), 200); });
+
+// =====================================================================
+// МЕНЮ: все кнопки (буфер, эмодзи, переводчик, ✨, шрифты, фразы, настройки) — в одной
+// =====================================================================
+const MENU = [['clip', 'Буфер'], ['emo', 'Эмодзи'], ['tr', 'Переводчик'], ['ai', 'Исправить'],
+  ['fnt', 'Шрифты'], ['phr', 'Фразы'], ['kao', 'Каомодзи'], ['set', 'Настройки']];
+function renderMenu() {
+  const icon = id => id === 'set' ? (setBtn.querySelector('.gear') || setBtn).outerHTML
+    : id === 'kao' ? '<b class="fa" style="font-size:19px;font-weight:700">ツ</b>' : $(id + 'Btn').innerHTML;
+  $('menuGrid').innerHTML = MENU.map(([id, n], i) =>
+    `<div class="mt ${id === 'fnt' && fancy ? 'on' : ''} ${id === 'set' ? 'acc' : ''}" data-mi="${id}" style="animation-delay:${i * 22}ms"><div class="mi">${icon(id)}</div>${n}</div>`).join('');
+  const Q = [['one', '🤚 Одной рукой', cfg.one !== 'off'], ['incog', '🕶 Инкогнито', !!cfg.incog], ['dark', '🌙 Тёмная', isDark()]];
+  $('menuQuick').innerHTML = Q.map(([id, n, on], i) => `<div class="mq ${on ? 'on' : ''}" data-mq="${id}" style="animation-delay:${180 + i * 30}ms">${n}</div>`).join('');
+}
+$('menuBtn').innerHTML = S('<rect x="4" y="4" width="6.5" height="6.5" rx="2.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.25"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.25"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2.2"/>', true);
+$('menuBtn').addEventListener('click', () => {
+  A.haptic();
+  if (tr.on) { openTr(false); return; }
+  openPanel(panel ? false : 'menu');            // из любой панели — назад к клавишам
+});
+$('menuPanel').addEventListener('click', e => {
+  const t = e.target.closest('[data-mi]'), q = e.target.closest('[data-mq]');
+  if (t) {
+    const id = t.dataset.mi;
+    if (id === 'kao') { openPanel('emo'); const sec = emoGrid.querySelector('[data-sec="kao"]'); if (sec) emoGrid.scrollTo({ top: sec.offsetTop }); markTab(); return; }
+    if (id === 'tr' || id === 'ai') openPanel(false);
+    else panel = false;                           // кнопка сама откроет свою панель
+    $(id + 'Btn').click();
+    return;
+  }
+  if (q) {
+    A.haptic();
+    const id = q.dataset.mq;
+    if (id === 'one') { cfg.one = cfg.one === 'off' ? 'right' : 'off'; store('cfg', JSON.stringify(cfg)); openPanel(false); applyOne(); return; }
+    if (id === 'incog') { cfg.incog = !cfg.incog; store('cfg', JSON.stringify(cfg)); applyIncog(); }
+    if (id === 'dark') { cfg.sched = false; cfg.mode = isDark() ? 'light' : 'dark'; saveCfg(); }
+    renderMenu();
+  }
+});
+function menuBadge() { $('menuBtn').dataset.badge = fancy ? fancyMap('A', fancy) : isIncog() ? '🕶' : ''; }
 
 // =====================================================================
 // ПОИСК ЭМОДЗИ: печатаешь "змея", "ржака", "heart" — ниже появляются эмодзи
@@ -2657,6 +2730,10 @@ function openPanel(name) {
   $('phrPanel').classList.toggle('hidden', panel !== 'phr');
   $('phrBtn').classList.toggle('on', panel === 'phr');
   $('fntPanel').classList.toggle('hidden', panel !== 'fnt');
+  $('menuPanel').classList.toggle('hidden', panel !== 'menu');
+  $('menuBtn').classList.toggle('on', panel === 'menu');
+  $('menuBtn').classList.toggle('back', !!panel && panel !== 'menu');
+  if (panel === 'menu') renderMenu();
   $('fntBtn').classList.toggle('on', panel === 'fnt' || !!fancy);
   if (panel === 'fnt') renderFnt();
   if (panel === 'phr') renderPhr();
