@@ -670,20 +670,21 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
 #menuBtn.on svg{transform:rotate(45deg) scale(.92)}
 #menuBtn.back svg{transform:rotate(-90deg) scale(.9)}
 /* все кнопки — в одной: на верхней панели остаётся только меню */
-#top>.ib:not(#menuBtn),#top>#setBtn{display:none}
+#top>#trBtn,#top>#aiBtn,#top>#fntBtn,#top>#phrBtn{display:none}
 /* меню */
 #menuPanel{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:4px 6px 8px;animation:fade .25s}
-#menuGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+#menuGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 4px}
 .mt{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;animation:pop .5s var(--spring) backwards}
 .mt .mi{width:54px;height:54px;display:grid;place-items:center;background:var(--fn);color:var(--fnText);border-radius:20px;
   transition:border-radius .45s var(--spring),transform .4s var(--spring),background .2s}
 .mt .mi svg{width:24px;height:24px}
 .mt .mi .fa{font-size:24px}
 .mt:active .mi{transform:scale(.88);border-radius:27px}
-.mt:nth-child(4n+1) .mi{border-radius:50%}
-.mt:nth-child(4n+2) .mi{border-radius:20px 20px 20px 8px}
-.mt:nth-child(4n+3) .mi{border-radius:16px}
-.mt:nth-child(4n) .mi{border-radius:24px 8px}
+.mt:nth-child(1) .mi{border-radius:50%}
+.mt:nth-child(2) .mi{border-radius:20px 20px 20px 8px;background:var(--accent);color:var(--onAccent)}
+.mt:nth-child(3) .mi{border-radius:16px}
+.mt:nth-child(4) .mi{border-radius:24px 8px}
+.mt:nth-child(5) .mi{border-radius:50% 50% 16px 50%}
 .mt.acc .mi{background:var(--accent);color:var(--onAccent)}
 .mt.on .mi{background:var(--accent);color:var(--onAccent)}
 #menuQuick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
@@ -2152,8 +2153,7 @@ addEventListener('resize', () => { clearTimeout(liveRT); liveRT = setTimeout(() 
 // =====================================================================
 // МЕНЮ: все кнопки (буфер, эмодзи, переводчик, ✨, шрифты, фразы, настройки) — в одной
 // =====================================================================
-const MENU = [['clip', 'Буфер'], ['emo', 'Эмодзи'], ['tr', 'Переводчик'], ['ai', 'Исправить'],
-  ['fnt', 'Шрифты'], ['phr', 'Фразы'], ['kao', 'Каомодзи'], ['set', 'Настройки']];
+const MENU = [['tr', 'Переводчик'], ['ai', 'Исправить'], ['fnt', 'Шрифты'], ['phr', 'Фразы'], ['kao', 'Каомодзи']];
 function renderMenu() {
   const icon = id => id === 'set' ? (setBtn.querySelector('.gear') || setBtn).outerHTML
     : id === 'kao' ? '<b class="fa" style="font-size:19px;font-weight:700">ツ</b>' : $(id + 'Btn').innerHTML;
