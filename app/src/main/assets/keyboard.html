@@ -117,6 +117,7 @@ svg{width:22px;height:22px;display:block}
 #emoGrid::-webkit-scrollbar{display:none}
 .eh{font-size:13px;font-weight:600;opacity:.7;padding:8px 6px 4px}
 .eg{display:grid;grid-template-columns:repeat(8,1fr)}
+#emoGrid .es{content-visibility:auto;contain-intrinsic-size:auto var(--ih,400px)}
 .em{height:44px;display:grid;place-items:center;font-size:28px;border-radius:14px;
   font-family:"Noto Color Emoji",sans-serif;transition:transform .35s var(--spring),background .15s,border-radius .35s var(--spring)}
 .em:active{background:var(--press);transform:scale(1.25);border-radius:22px}
@@ -169,7 +170,7 @@ body.hasbg.st-matte #bg::after{opacity:.18}
 body.hasbg.st-glass #bg::after{opacity:.08}
 
 /* ================= превью буквы над пальцем ================= */
-#pv{position:fixed;z-index:10;pointer-events:none;display:grid;place-items:center;border-radius:24px !important;
+#pv{position:fixed;left:0;top:0;z-index:10;pointer-events:none;display:grid;place-items:center;border-radius:24px !important;
   height:58px;border-radius:20px;font-size:30px;font-weight:500;
   background:var(--accent);color:var(--onAccent);box-shadow:0 8px 24px rgba(0,0,0,.18);
   opacity:0;transform:translateY(14px) scale(.4);transform-origin:50% 100%;
@@ -197,6 +198,8 @@ body.hasbg.st-glass #bg::after{opacity:.08}
 .ib.on svg{transform:rotate(-12deg) scale(1.08)}
 #clipPanel,#emoPanel,#setPanel{animation:panelIn .5s var(--spring)}
 @keyframes panelIn{from{opacity:0;transform:translateY(16px) scale(.97)}}
+#keys.kin{animation:keysIn .42s var(--spring)}
+@keyframes keysIn{from{opacity:.2;transform:translateY(12px) scale(.98)}}
 #setPanel>*{animation:pop .55s var(--spring) backwards}
 #setPanel>*:nth-child(2){animation-delay:.02s}#setPanel>*:nth-child(4){animation-delay:.04s}
 #setPanel>*:nth-child(6){animation-delay:.06s}#setPanel>*:nth-child(8){animation-delay:.08s}
@@ -455,7 +458,7 @@ body.lite .es{content-visibility:auto;contain-intrinsic-size:auto 320px}
 /* ================= страница настроек в приложении (Material 3 Expressive) ================= */
 body.pagemode{padding:6px 14px 30px;height:auto;min-height:0;overflow:visible;background:transparent;
   font-family:"Google Sans Flex","Google Sans",Roboto,system-ui,sans-serif}
-html:has(body.pagemode){height:auto;overflow:visible;background:transparent}
+html.pagemode{height:auto;overflow:visible;background:transparent}
 body.pagemode #top,body.pagemode #keys,body.pagemode #trBar,body.pagemode #esBar,body.pagemode #snow,body.pagemode #bg,body.pagemode #pv{display:none!important}
 body.pagemode #setPanel{display:flex!important;flex-direction:column;gap:14px;overflow:visible;animation:none;padding:0}
 body.pagemode #setPanel>*{animation:none}
@@ -1964,7 +1967,10 @@ function setFancy(id) {
   if (panel === 'fnt') openPanel(false);
   sugSig = ''; setWord(curWord);
 }
+let fntSig = '';
 function renderFnt() {
+  if (fntSig === String(fancy)) return;
+  fntSig = String(fancy);
   const row = ([id, n]) => `<div class="card fn ${fancy === id ? 'sel' : ''}" data-fancy="${id}"><div class="ct">${esc(fancyMap('Привет PRIMM', id, ''))}</div><small>${n}</small></div>`;
   $('fntList').innerHTML = `<div class="fnote">Для ников и подписей — работает в Telegram, TikTok, Instagram.</div>`
     + (fancy ? `<div class="card fn off" data-fancy=""><div class="ct">Обычный текст</div><small>выключить</small></div>` : '')
@@ -2185,7 +2191,11 @@ addEventListener('resize', () => { clearTimeout(liveRT); liveRT = setTimeout(() 
 // МЕНЮ: все кнопки (буфер, эмодзи, переводчик, ✨, шрифты, фразы, настройки) — в одной
 // =====================================================================
 const MENU = [['tr', 'Переводчик'], ['ai', 'Исправить'], ['fnt', 'Шрифты'], ['phr', 'Фразы'], ['kao', 'Каомодзи']];
+let menuSig = '';
 function renderMenu() {
+  const sig = [!!fancy, cfg.one, !!cfg.incog, isDark(), cfg.style].join('|');
+  if (sig === menuSig) return;                      // ничего не поменялось — не пересобираем (анимация плиток всё равно играет)
+  menuSig = sig;
   const icon = id => id === 'set' ? (setBtn.querySelector('.gear') || setBtn).outerHTML
     : id === 'kao' ? '<b class="fa" style="font-size:19px;font-weight:700">ツ</b>' : $(id + 'Btn').innerHTML;
   $('menuGrid').innerHTML = MENU.map(([id, n], i) =>
@@ -2215,7 +2225,7 @@ $('menuPanel').addEventListener('click', e => {
     if (id === 'one') { cfg.one = cfg.one === 'off' ? 'right' : 'off'; store('cfg', JSON.stringify(cfg)); openPanel(false); applyOne(); return; }
     if (id === 'incog') { cfg.incog = !cfg.incog; store('cfg', JSON.stringify(cfg)); applyIncog(); }
     if (id === 'dark') { cfg.sched = false; cfg.mode = isDark() ? 'light' : 'dark'; saveCfg(); }
-    renderMenu();
+    menuSig = ''; renderMenu();
   }
 });
 function menuBadge() { $('menuBtn').dataset.badge = fancy ? fancyMap('А', fancy, '') : isIncog() ? '🕶' : ''; }
@@ -2350,7 +2360,8 @@ function showPreview(el) {
   const w = Math.max(46, r.width * 1.35);
   pv.textContent = el.firstChild.nodeValue;
   const left = Math.min(Math.max(2, r.left + r.width / 2 - w / 2), innerWidth - w - 2), top = Math.max(0, r.top - 64);
-  pv.style.width = w + 'px'; pv.style.left = left + 'px'; pv.style.top = top + 'px';
+  const ws = w + 'px'; if (pv.style.width !== ws) pv.style.width = ws;
+  pv.style.translate = left + 'px ' + top + 'px';
   if (cfg.style === 'glass' || cfg.style === 'matte') frostFixed(pv, left, top);
   clearTimeout(pvT);
   pv.classList.add('show');
@@ -2751,7 +2762,9 @@ function openPanel(name) {
   if (name && ph.on) { ph.on = false; $('phBar').classList.add('hidden'); }
   panel = name || false;
   if (panel) { sugList = []; renderSug(); }
+  const wasHidden = keysEl.classList.contains('hidden');
   keysEl.classList.toggle('hidden', !!panel);
+  if (wasHidden && !panel && !cfg.lite) { keysEl.classList.remove('kin'); void keysEl.offsetWidth; keysEl.classList.add('kin'); }
   panelEl.classList.toggle('hidden', panel !== 'clip');
   setPanel.classList.toggle('hidden', panel !== 'set');
   clipBtn.classList.toggle('on', panel === 'clip');
@@ -2770,7 +2783,7 @@ function openPanel(name) {
   if (panel === 'phr') renderPhr();
   placeOneBar();
   if (panel === 'emo') showEmoji(); else stopEmoBksp();
-  if (panel === 'set') renderSettings();
+  if (panel === 'set') { const sg = setSig(); if (sg !== lastSetSig) renderSettings(); else renderStats(); }
   if (panel === 'clip' && clipsDirty) renderClips();
   updateChip();
 }
@@ -2790,14 +2803,30 @@ try { recent = JSON.parse(store('recent') || '[]'); } catch (e) {}
 let emoBuilt = false;
 
 function emoCells(list) { return list.map(e => `<div class="em">${e}</div>`).join(''); }
-function showEmoji() {
-  if (!emoBuilt) {
-    let h = '<div class="es" data-sec="recent"><div class="eh">Недавние</div><div class="eg" id="recentGrid"></div></div>';
-    h += `<div class="es" data-sec="kao"><div class="eh">Каомодзи</div><div class="eg kao">${KAO.map(k => `<div class="em">${esc(k)}</div>`).join('')}</div></div>`;
-    for (const c of EMOJI) h += `<div class="es" data-sec="${c.id}"><div class="eh">${c.title}</div><div class="eg">${emoCells(c.list.split(' '))}</div></div>`;
-    emoGrid.innerHTML = h;
-    emoBuilt = true;
+// панель эмодзи собираем заранее, по одной категории в свободное время, — открывается мгновенно
+let emoStep = 0;
+function emoBuildStep() {
+  if (emoBuilt) return false;
+  if (emoStep === 0) {
+    emoGrid.innerHTML = '<div class="es" data-sec="recent"><div class="eh">Недавние</div><div class="eg" id="recentGrid"></div></div>'
+      + `<div class="es" data-sec="kao"><div class="eh">Каомодзи</div><div class="eg kao">${KAO.map(k => `<div class="em">${esc(k)}</div>`).join('')}</div></div>`;
+  } else {
+    const c = EMOJI[emoStep - 1];
+    const n = c.list.split(' ').length;
+    emoGrid.insertAdjacentHTML('beforeend', `<div class="es" data-sec="${c.id}" style="--ih:${Math.ceil(n / 8) * 44 + 30}px"><div class="eh">${c.title}</div><div class="eg">${emoCells(c.list.split(' '))}</div></div>`);
   }
+  emoStep++;
+  if (emoStep > EMOJI.length) emoBuilt = true;
+  return !emoBuilt;
+}
+function emoPrebuild() {
+  const idle = window.requestIdleCallback || (f => setTimeout(f, 120));
+  const go = () => idle(() => { if (emoBuildStep()) go(); else idle(() => { if (panel !== 'set' && !MODE) try { renderSettings(); } catch (e) {} }); }, { timeout: 2000 });
+  go();
+}
+setTimeout(emoPrebuild, 1500);
+function showEmoji() {
+  while (emoBuildStep());
   emoBar.innerHTML = `<div class="eb" data-abc>${lang === 'ru' ? 'АБВ' : 'ABC'}</div><div class="eb es" data-esearch>${ICON.search}</div>`
     + '<div class="et" data-go="recent">🕘</div><div class="et kt" data-go="kao">ツ</div>'
     + EMOJI.map(c => `<div class="et" data-go="${c.id}">${c.icon}</div>`).join('')
@@ -2977,7 +3006,10 @@ function applyTheme() {
 }
 function saveCfg() { store('cfg', JSON.stringify(cfg)); applyTheme(); renderSettings(); }
 
+let lastSetSig = '';
+const setSig = () => [JSON.stringify(cfg), lang, fontVer, A.soundName ? A.soundName() : '', hasBg, typeof udSize === 'function' ? udSize() : 0, isDark()].join('|');
 function renderSettings() {
+  lastSetSig = setSig();
   const dark = isDark();
   $('styles').innerHTML = STYLES.map(st =>
     `<div class="stc ${cfg.style === st.id ? 'sel' : ''}" data-st="${st.id}"><i class="${st.cls}"></i>${st.name}</div>`).join('');
@@ -3220,6 +3252,7 @@ function pagePos(el) {   // без учёта анимаций (transform), по
 }
 // координаты клавиш запоминаем ОДИН раз после отрисовки (а не меряем на каждое нажатие)
 function cacheRects() {
+  if (keysEl.classList.contains('hidden')) return;
   for (const k of keysEl.querySelectorAll('.k')) {
     const [x, y] = pagePos(k), w = k.offsetWidth, h = k.offsetHeight;
     k._r = { left: x, top: y, width: w, height: h, right: x + w, bottom: y + h };
@@ -3229,13 +3262,16 @@ function rectOf(el) { return el._r || el.getBoundingClientRect(); }
 function frostPos() {
   cacheRects();
   if (cfg.style !== 'glass' && cfg.style !== 'matte') return;
-  for (const el of document.querySelectorAll(FROST_SEL)) {
-    const [x, y] = el._r ? [el._r.left, el._r.top] : pagePos(el);
-    if (el._fx === x && el._fy === y) continue;          // не сдвинулась — ничего не трогаем
+  // сначала ВСЕ замеры, потом ВСЕ записи: иначе каждая запись заставляет браузер пересчитывать раскладку заново
+  const els = [...document.querySelectorAll(FROST_SEL)].filter(el => el.offsetParent || el._r);
+  const pos = els.map(el => el._r ? [el._r.left, el._r.top] : pagePos(el));
+  els.forEach((el, i) => {
+    const [x, y] = pos[i];
+    if (el._fx === x && el._fy === y) return;            // не сдвинулась — ничего не трогаем
     el._fx = x; el._fy = y;
     el.classList.add('fz');
     el.style.setProperty('--bx', -x + 'px'); el.style.setProperty('--by', -y + 'px');
-  }
+  });
 }
 let frostQ = false;
 function frostSoon() { if (!frostQ) { frostQ = true; requestAnimationFrame(() => { frostQ = false; frostPos(); }); } }
@@ -3298,7 +3334,7 @@ applyOne();
 // страница настроек внутри приложения: только панель настроек на весь экран
 if (MODE && A.theme) try { const t = JSON.parse(A.theme() || 'null'); if (t) setTheme(t); } catch (e) {}
 if (MODE === 'settings') {
-  document.body.classList.add('pagemode');
+  document.body.classList.add('pagemode'); document.documentElement.classList.add('pagemode');
   applyTheme();
   openPanel('set');
   // иконки групп
