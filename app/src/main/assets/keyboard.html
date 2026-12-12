@@ -737,6 +737,20 @@ body.pagemode [data-g=priv] .gi{border-radius:14px 14px 50% 50%;background:var(-
 @keyframes lvAu{from{transform:translateX(-14%) skewX(-14deg) scaleY(.8)}to{transform:translateX(14%) skewX(14deg) scaleY(1.2)}}
 .lv-pt{position:absolute;top:-24px;border-radius:150% 0 150% 0;background:linear-gradient(135deg,#ffd0e2,#ff8fb8);animation:lvFall linear infinite}
 @keyframes lvFall{from{transform:translate(0,-20px) rotate(0)}to{transform:translate(var(--dx),calc(100vh + 50px)) rotate(560deg)}}
+/* обсидиан: по граням проходят блики, прожилки дышат, иногда вспыхивает искра */
+.ob-sheen{position:absolute;top:-30%;bottom:-30%;left:-60%;width:45%;mix-blend-mode:screen;
+  background:linear-gradient(90deg,transparent,rgba(170,150,255,.10) 40%,rgba(235,225,255,.22) 50%,rgba(170,150,255,.10) 60%,transparent);
+  transform:translateX(0) skewX(-22deg);animation:obSheen 7.5s cubic-bezier(.5,0,.3,1) infinite}
+.ob-sheen.s2{width:25%;animation-duration:11s;animation-delay:3.2s;opacity:.7}
+@keyframes obSheen{0%{transform:translateX(0) skewX(-22deg)}60%,100%{transform:translateX(420%) skewX(-22deg)}}
+.ob-glow{position:absolute;inset:-20%;background:radial-gradient(ellipse 60% 50% at 40% 40%,rgba(150,90,255,.16),transparent 70%);animation:obGlow 6s ease-in-out infinite alternate}
+@keyframes obGlow{from{opacity:.35;transform:scale(1)}to{opacity:1;transform:scale(1.12) translate(6%,4%)}}
+.ob-glint{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;opacity:0;
+  background:radial-gradient(circle,#fff 0,rgba(210,190,255,.8) 18%,transparent 60%);animation:obGlint 6s ease-in-out infinite}
+.ob-glint::before,.ob-glint::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:1.5px;margin:-.75px 0 0 -13px;
+  background:linear-gradient(90deg,transparent,#fff,transparent)}
+.ob-glint::after{transform:rotate(90deg)}
+@keyframes obGlint{0%,88%,100%{opacity:0;transform:scale(.3) rotate(0)}93%{opacity:1;transform:scale(1) rotate(45deg)}}
 body.lite #live *{animation:none!important}
 #setBtn.spin svg{animation:spinOnce .6s var(--spring)}
 @keyframes spinOnce{to{transform:rotate(120deg)}}
@@ -2115,8 +2129,8 @@ function applyIncog() { document.body.classList.toggle('incog', isIncog()); if (
 // =====================================================================
 // ЖИВОЙ ФОН: Галактика, Северное сияние, Сакура — анимация целиком на видеокарте
 // =====================================================================
-const LIVE = { galaxy: { color: 'violet', dark: true }, aurora: { color: 'teal', dark: true }, sakura: { color: 'pink', dark: false } };
-const LIVE_LIST = [['off', 'Выкл'], ['galaxy', 'Галактика'], ['aurora', 'Сияние'], ['sakura', 'Сакура']];
+const LIVE = { galaxy: { color: 'violet', dark: true }, aurora: { color: 'teal', dark: true }, sakura: { color: 'pink', dark: false }, obsidian: { color: 'violet', dark: true } };
+const LIVE_LIST = [['off', 'Выкл'], ['obsidian', 'Обсидиан'], ['galaxy', 'Галактика'], ['aurora', 'Сияние'], ['sakura', 'Сакура']];
 const liveOn = () => !!LIVE[cfg.live] && MODE !== 'settings';
 const liveEl = $('live');
 let liveSig = '';
@@ -2146,6 +2160,35 @@ function liveBase(kind, W, H) {
     const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#03101c'); g.addColorStop(1, '#062430'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.globalAlpha = .7; x.drawImage(starLayer(W, H, 60, 2), 0, 0); x.globalAlpha = 1;
     blob(.3, .15, .6, 'rgba(40,255,170,.28)'); blob(.75, .3, .5, 'rgba(80,170,255,.22)'); blob(.5, 1.05, .6, 'rgba(120,60,255,.25)');
+  } else if (kind === 'obsidian') {
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#050409'); g.addColorStop(.55, '#0d0a18'); g.addColorStop(1, '#07060d'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // грани: случайные треугольники с еле заметным отливом
+    const P = []; const cols = 7, rows = 4;
+    for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
+      const jit = (i > 0 && i < cols && j > 0 && j < rows) ? .42 : 0;
+      P.push([(i + (seeded(i * 31 + j * 7) - .5) * jit) / cols * W, (j + (seeded(i * 13 + j * 17 + 5) - .5) * jit) / rows * H]);
+    }
+    const at = (i, j) => P[j * (cols + 1) + i];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1);
+      for (const tri of (seeded(i * 3 + j * 11) < .5 ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]])) {
+        const k = seeded(tri[0][0] * .37 + tri[1][1] * .11), hue = k < .5 ? '120,90,255' : k < .8 ? '70,110,255' : '200,90,255';
+        const gg = x.createLinearGradient(tri[0][0], tri[0][1], tri[2][0], tri[2][1]);
+        gg.addColorStop(0, `rgba(${hue},${(.02 + k * .07).toFixed(3)})`); gg.addColorStop(1, 'rgba(0,0,0,.35)');
+        x.beginPath(); x.moveTo(...tri[0]); x.lineTo(...tri[1]); x.lineTo(...tri[2]); x.closePath(); x.fillStyle = gg; x.fill();
+        x.strokeStyle = 'rgba(210,200,255,.07)'; x.lineWidth = 1; x.stroke();
+      }
+    }
+    // светящиеся прожилки
+    x.save(); x.lineCap = 'round';
+    for (let v = 0; v < 3; v++) {
+      let px = seeded(v + 70) * W, py = seeded(v + 80) * H * .3;
+      x.beginPath(); x.moveTo(px, py);
+      for (let s2 = 0; s2 < 9; s2++) { px += (seeded(v * 9 + s2 + 90) - .45) * W * .12; py += H * .11; x.lineTo(px, py); }
+      x.shadowColor = 'rgba(170,110,255,.9)'; x.shadowBlur = 14; x.strokeStyle = 'rgba(190,140,255,.55)'; x.lineWidth = 1.6; x.stroke();
+    }
+    x.restore();
+    blob(.8, .15, .5, 'rgba(120,80,255,.12)'); blob(.1, .9, .45, 'rgba(60,90,255,.1)');
   } else {
     const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fff0f6'); g.addColorStop(1, '#f6e2ff'); x.fillStyle = g; x.fillRect(0, 0, W, H);
     blob(.15, .1, .55, 'rgba(255,170,205,.5)'); blob(.9, .85, .5, 'rgba(230,180,255,.45)'); blob(.6, .4, .35, 'rgba(255,255,255,.6)');
@@ -2157,6 +2200,8 @@ function liveLayers(kind, W, H) {
   const sl = n => liveStars[n + W + 'x' + H] || (liveStars[n + W + 'x' + H] = starLayer(W, H, 45, n).toDataURL('image/png'));
   if (kind === 'galaxy') return `<div class="lv-tw" style="background-image:url(${sl(31)})"></div><div class="lv-tw b" style="background-image:url(${sl(47)})"></div>`
     + `<div class="lv-neb n1"></div><div class="lv-neb n2"></div><i class="lv-shoot"></i><i class="lv-shoot s2"></i>`;
+  if (kind === 'obsidian') return `<div class="ob-sheen"></div><div class="ob-sheen s2"></div><div class="ob-glow"></div>`
+    + [0, 1, 2, 3, 4].map(i => `<i class="ob-glint" style="left:${(8 + seeded(i + 300) * 84).toFixed(1)}%;top:${(10 + seeded(i + 310) * 75).toFixed(1)}%;animation-delay:${(seeded(i + 320) * 6).toFixed(2)}s"></i>`).join('');
   if (kind === 'aurora') return `<div class="lv-au a1"></div><div class="lv-au a2"></div><div class="lv-au a3"></div><div class="lv-tw" style="background-image:url(${sl(53)})"></div>`;
   let h = '<div class="lv-neb s1"></div>';
   for (let i = 0; i < 18; i++) {
