@@ -78,7 +78,7 @@ class KeyboardService : InputMethodService() {
         val caps = ic != null && ei != null && ei.inputType != 0 &&
             TextUtils.getCapsMode(before, before.length, ei.inputType) != 0
         main.post {
-            js("onWord(${JSONObject.quote(word)},${JSONObject.quote(prev)})")
+            js("onWord(${JSONObject.quote(word)},${JSONObject.quote(prev)},${JSONObject.quote(before)})")
             js("autoCaps($caps)")
         }
     }
@@ -273,6 +273,7 @@ class KeyboardService : InputMethodService() {
         js("setMode('${modeOf()}')")
         js("setSuggest(${suggestAllowed()})")
         js("setLearn(${learnAllowed()})")
+        js("setIncogAuto && setIncogAuto(${incogAuto()})")
         updateWord()
         js("onClipsChanged()")
         js("loadBg()")
@@ -313,7 +314,22 @@ class KeyboardService : InputMethodService() {
 
     // ---------- буфер обмена ----------
 
+    // инкогнито: включено вручную в настройках или поле само просит не запоминать (пароль, инкогнито в браузере)
+    @Volatile private var incogManual = false
+    private fun incogAuto(): Boolean {
+        val ei = currentInputEditorInfo ?: return false
+        if ((ei.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0) return true
+        val t = ei.inputType
+        if ((t and InputType.TYPE_MASK_CLASS) != InputType.TYPE_CLASS_TEXT) return false
+        return when (t and InputType.TYPE_MASK_VARIATION) {
+            InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD -> true
+            else -> false
+        }
+    }
+
     private fun grabClip() {
+        if (incogManual || incogAuto()) return            // в инкогнито буфер не запоминаем
         val clip = try { clipboard.primaryClip } catch (e: Exception) { null } ?: return
         if (clip.itemCount == 0) return
         // пароли и прочее "секретное" не сохраняем
@@ -426,6 +442,8 @@ class KeyboardService : InputMethodService() {
         }
 
         @JavascriptInterface fun stuck() { main.post { onStuck() } }
+        @JavascriptInterface fun hideKb() { main.post { requestHideSelf(0) } }
+        @JavascriptInterface fun setIncog(on: Boolean) { incogManual = on }
 
         // ---- настройки: общие для клавиатуры и приложения ----
         @JavascriptInterface fun getCfg(): String = prefs.getString("cfg", "") ?: ""

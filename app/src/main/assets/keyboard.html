@@ -642,12 +642,71 @@ body.one-right #oneBar{left:4px}
 body.pagemode [data-g=stats] .gi{border-radius:50%;background:var(--accent);color:var(--onAccent)}
 body.pagemode [data-g=phr] .gi{border-radius:18px 18px 18px 6px}
 body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(--press)}
+
+/* ================= красивые шрифты, калькулятор, инкогнито ================= */
+#fntBtn .fa{font-family:"Noto Sans Math","STIX Two Math",serif;font-size:21px;font-weight:400;line-height:1}
+#fntPanel{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;animation:fade .3s}
+#fntPanel::-webkit-scrollbar{display:none}
+#fntList{display:flex;flex-direction:column;gap:6px;padding:2px 4px 6px}
+#fntList .card{min-height:52px;display:flex;align-items:center;gap:10px}
+#fntList .card .ct{flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fntList .card small{opacity:.55;font-size:12px;flex:none}
+#fntList .card.sel{background:var(--accent);color:var(--onAccent);border-radius:24px}
+#fntList .card.off .ct{font-weight:600}
+.fnote{font-size:12px;opacity:.6;padding:4px 8px 2px;line-height:1.35}
+#sugg .xtra{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:19px;padding:0 14px;
+  background:var(--fn);color:var(--fnText);font-size:15px;animation:pop .45s var(--spring) backwards;white-space:nowrap;overflow:hidden}
+#sugg .xtra.calc span{opacity:.75;overflow:hidden;text-overflow:ellipsis}
+#sugg .xtra.calc b{font-size:19px;font-weight:700;color:var(--accent)}
+#sugg .xtra.fancy i{display:grid;place-items:center;opacity:.7}
+#sugg .xtra.fancy i svg{width:16px;height:16px}
+#sugg .xtra:active{transform:scale(.96)}
+body.incog #setBtn::after{content:"🕶";position:absolute;right:-4px;bottom:-3px;font-size:13px;line-height:1;font-family:"Noto Color Emoji"}
+.eg.kao{grid-template-columns:repeat(3,1fr)}
+.eg.kao .em,.em.kw{font-size:14px!important;font-family:system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.em.kw{grid-column:span 3}
+.et.kt{font-size:17px;font-weight:700}
+/* ачивки */
+.achh{font-size:13px;font-weight:600;opacity:.65;margin:14px 6px 8px}
+.achs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.achs div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 4px 9px;border-radius:14px;background:var(--key);filter:grayscale(1);opacity:.5}
+.achs div.got{filter:none;opacity:1;background:color-mix(in srgb,var(--accent) 16%,var(--key))}
+.achs b{font-size:26px;font-weight:400;font-family:"Noto Color Emoji"}
+.achs span{font-size:12px;font-weight:600;line-height:1.2}
+.achs small{font-size:10.5px;opacity:.65;line-height:1.2}
+body.pagemode .achs div{background:var(--bg)}
+body.pagemode .achs div.got{background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+body.pagemode [data-g=bg] .sec2{display:block;font-size:13px;font-weight:600;opacity:.6;margin:16px 6px 8px}
+body.pagemode [data-g=priv] .gi{border-radius:14px 14px 50% 50%;background:var(--press)}
+/* живой фон */
+#live{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.lv-tw{position:absolute;inset:0;background-size:100% 100%;animation:lvTw 3.2s ease-in-out infinite alternate}
+.lv-tw.b{animation-duration:4.6s;animation-delay:-2.1s}
+@keyframes lvTw{from{opacity:.1}to{opacity:1}}
+.lv-neb{position:absolute;width:95vw;height:95vw;border-radius:50%;animation:lvDrift 18s ease-in-out infinite alternate}
+.lv-neb.n1{left:-25vw;top:-45vw;background:radial-gradient(circle,rgba(150,80,255,.35),transparent 65%)}
+.lv-neb.n2{right:-30vw;bottom:-55vw;background:radial-gradient(circle,rgba(255,70,170,.26),transparent 65%);animation-duration:24s;animation-direction:alternate-reverse}
+.lv-neb.s1{left:-20vw;top:-40vw;background:radial-gradient(circle,rgba(255,255,255,.55),transparent 65%)}
+@keyframes lvDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(14vw,10vh) scale(1.18)}}
+.lv-shoot{position:absolute;top:8%;left:78%;width:110px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(255,255,255,0));
+  opacity:0;animation:lvShoot 9s linear infinite 1.5s}
+.lv-shoot.s2{top:30%;left:95%;animation-delay:6s;animation-duration:13s}
+@keyframes lvShoot{0%{opacity:0;transform:translate(0,0) rotate(-22deg)}2%{opacity:1}9%{opacity:0;transform:translate(-70vw,26vh) rotate(-22deg)}100%{opacity:0;transform:translate(-70vw,26vh) rotate(-22deg)}}
+.lv-au{position:absolute;left:-30%;width:160%;height:75%;top:-12%;mix-blend-mode:screen;animation:lvAu 14s ease-in-out infinite alternate}
+.lv-au.a1{background:radial-gradient(ellipse 45% 26% at 50% 50%,rgba(40,255,170,.5),transparent 72%)}
+.lv-au.a2{top:0;background:radial-gradient(ellipse 40% 22% at 40% 50%,rgba(60,190,255,.4),transparent 72%);animation-duration:19s;animation-direction:alternate-reverse}
+.lv-au.a3{top:18%;background:radial-gradient(ellipse 38% 20% at 60% 50%,rgba(170,90,255,.35),transparent 72%);animation-duration:23s}
+@keyframes lvAu{from{transform:translateX(-14%) skewX(-14deg) scaleY(.8)}to{transform:translateX(14%) skewX(14deg) scaleY(1.2)}}
+.lv-pt{position:absolute;top:-24px;border-radius:150% 0 150% 0;background:linear-gradient(135deg,#ffd0e2,#ff8fb8);animation:lvFall linear infinite}
+@keyframes lvFall{from{transform:translate(0,-20px) rotate(0)}to{transform:translate(var(--dx),calc(100vh + 50px)) rotate(560deg)}}
+body.lite #live *{animation:none!important}
 #setBtn.spin svg{animation:spinOnce .6s var(--spring)}
 @keyframes spinOnce{to{transform:rotate(120deg)}}
 </style>
 </head>
 <body>
 <div id="bg"></div>
+<div id="live"></div>
 <div id="pv"></div>
 
 <div id="top">
@@ -655,6 +714,7 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
   <div class="ib" id="emoBtn"></div>
   <div class="ib" id="trBtn"></div>
   <div class="ib" id="aiBtn"></div>
+  <div class="ib" id="fntBtn"></div>
   <div class="ib" id="phrBtn"></div>
   <div class="sb" id="setBtn"></div>
   <div id="sugg"></div>
@@ -671,6 +731,7 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
   <div class="esq"><span class="esi" id="phIco"></span><div class="esin" id="phIn"></div><div class="trx ok" id="phOk"></div><div class="trx" id="phClose"></div></div>
 </div>
 <div id="phrPanel" class="hidden"><div id="phrList"></div></div>
+<div id="fntPanel" class="hidden"><div id="fntList"></div></div>
 <div id="oneBar"><div id="oneFlip"></div><div id="oneOff"></div></div>
 <canvas id="egg"></canvas>
 
@@ -694,8 +755,9 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
     <div class="sec">Стиль</div><div class="stl" id="styles"></div>
     <div class="sec">Цвет</div><div class="sw" id="swatches"></div>
     <div class="sec">Тема</div><div class="seg" id="modeSeg"></div><div id="sched" class="rows"></div></section>
-  <section class="grp" data-g="bg"><header class="gh"><i class="gi"></i><div><b>Фон</b><small>своя фотка под клавишами</small></div></header>
-    <div class="sec">Фон</div><div class="bgr" id="bgRow"></div><div id="blurBox"></div></section>
+  <section class="grp" data-g="bg"><header class="gh"><i class="gi"></i><div><b>Фон</b><small>своё фото или живой фон</small></div></header>
+    <div class="sec">Фон</div><div class="bgr" id="bgRow"></div><div id="blurBox"></div>
+    <div class="sec sec2">Живой фон</div><div class="seg" id="liveSeg"></div></section>
   <section class="grp" data-g="size"><header class="gh"><i class="gi"></i><div><b>Размер клавиш</b><small>от мини до больших</small></div></header>
     <div class="sec">Размер клавиш</div><div class="seg" id="sizeSeg"></div>
     <div class="sec sec2">Одной рукой</div><div class="seg" id="oneSeg"></div></section>
@@ -709,6 +771,8 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
     <div class="sec">Шрифт</div><div class="fonts" id="fonts"></div><div id="fontMine" class="rows"></div></section>
   <section class="grp" data-g="fx"><header class="gh"><i class="gi"></i><div><b>Клавиши и эффекты</b><small>цифры, снег и пасхалки</small></div></header>
     <div class="sec">Клавиши и эффекты</div><div id="fx" class="rows"></div></section>
+  <section class="grp" data-g="priv"><header class="gh"><i class="gi"></i><div><b>Приватность</b><small>инкогнито-режим</small></div></header>
+    <div class="sec">Приватность</div><div id="priv" class="rows"></div></section>
   <section class="grp" data-g="perf"><header class="gh"><i class="gi"></i><div><b>Скорость</b><small>если старый телефон тормозит</small></div></header>
     <div class="sec">Скорость</div><div id="perf" class="rows"></div></section>
   <section class="grp" data-g="share"><header class="gh"><i class="gi"></i><div><b>Темы от комьюнити</b><small>поделись своей темой кодом</small></div></header>
@@ -908,7 +972,7 @@ function applyCase() {
 const topEl = $('top');
 const tr = { on: false, buf: '', to: 'en', id: 0, out: '', outFor: null, status: '', t: 0, req: {}, wantCommit: false };
 const OUT = {
-  type(t) { if (ph.on) { ph.q += t; phChanged(); return; } if (es.on) { es.q += t; esChanged(); return; } if (!tr.on) track(t); lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
+  type(t) { if (ph.on) { ph.q += t; phChanged(); return; } if (es.on) { es.q += t; esChanged(); return; } if (fancy && !tr.on) t = fancyMap(t, fancy); if (!tr.on) track(t); lastCorr = null; if (aiUndo) aiHide(); if (swipeAlt && !t.trim()) swipeAlt = null; if (tr.on) { tr.buf += t; trChanged(); } else A.type(t); },
   backspace() { if (ph.on) { ph.q = Array.from(ph.q).slice(0, -1).join(''); phChanged(); return; } if (!tr.on) tail = Array.from(tail).slice(0, -1).join(''); if (es.on) { es.q = Array.from(es.q).slice(0, -1).join(''); esChanged(); return; } if (aiUndo) aiHide(); if (tr.on) { tr.buf = Array.from(tr.buf).slice(0, -1).join(''); trChanged(); } else A.backspace(); },
   enter() { if (ph.on) { phSave(); return; } if (es.on) { esPick(es.res[0]); return; } if (!tr.on) track('\n'); lastCorr = null; if (tr.on) trCommit(); else A.enter(); },
   replace(len, text) {
@@ -977,7 +1041,7 @@ function udSave() {
   }, 1500);
 }
 function learn(word, prev, amt = 1) {
-  if (!cfg.learn || !learnOk || !sugOn || tr.on || !word) return;
+  if (!cfg.learn || !learnOk || !sugOn || tr.on || !word || isIncog()) return;
   const lw = norm(word);
   if (lw.length < 2 || lw.length > 24 || !/^[\p{L}'-]+$/u.test(lw)) return;
   const L = langOf(lw);
@@ -1137,10 +1201,33 @@ function computeSug(word) {
   }
   return { list, fix };
 }
-function onWord(w, p) { if (!tr.on && !es.on && !ph.on) { prevWord = p || ''; setWord(w); } }
+let ctxBefore = '';
+function onWord(w, p, before) { if (before !== undefined) ctxBefore = before; if (!tr.on && !es.on && !ph.on) { prevWord = p || ''; setWord(w); } }
+let stripExtra = '';
 function setWord(w) {
   if (w.toLowerCase() !== noFix) noFix = '';
   curWord = w;
+  stripExtra = '';
+  if (fancy && !panel) {                           // красивый шрифт: подсказки не нужны, показываем, что он включён
+    sugList = []; fixTarget = null;
+    stripExtra = `<div class="xtra fancy" data-fancyoff><span>${esc(fancyName(fancy))}</span><i>${ICON.close}</i></div>`;
+    renderSug(); return;
+  }
+  const calc = cfg.calc && !panel ? calcOf(ctxBefore) : null;
+  if (calc) {                                      // в тексте пример — показываем ответ
+    sugList = []; fixTarget = null;
+    stripExtra = `<div class="xtra calc" data-calc="${esc(calc.res)}"><span>${esc(calc.expr)} =</span><b>${esc(calc.res)}</b></div>`;
+    renderSug(); return;
+  }
+  if (cfg.translit && lang === 'en' && w && /^[a-z']+$/i.test(w) && sugOn && !panel) {
+    const tl = translitOf(w);
+    if (tl) {
+      const rest = cfg.sugg ? computeSug(w).list.filter(x => x !== w).slice(0, 1) : [];
+      sugList = [tl.word, w, ...rest].slice(0, 3);
+      fixTarget = tl.auto && w.toLowerCase() !== noFix ? tl.word : null;
+      renderSug(); return;
+    }
+  }
   if (swipeAlt && w === swipeAlt.word) {          // только что ввели свайпом — показываем другие варианты
     sugList = [swipeAlt.alts[0], w, swipeAlt.alts[1]].filter(Boolean);
     fixTarget = w; renderSug();     // выделено само слово; пробел его не меняет (fixTarget === curWord)
@@ -1159,7 +1246,7 @@ function setWord(w) {
 }
 let sugSig = '';
 function renderSug() {
-  const sig = sugList.join('|') + '#' + fixTarget + '#' + !!panel;
+  const sig = sugList.join('|') + '#' + fixTarget + '#' + !!panel + '#' + stripExtra;
   if (sig === sugSig) { updateChip(); return; }      // подсказки те же — не перерисовываем
   sugSig = sig;
   requestAnimationFrame(() => {            // стеклу нужно знать место только у выделенной подсказки
@@ -1169,12 +1256,20 @@ function renderSug() {
   const box = $('sugg');
   // "подпрыгивание" — только когда полоска появляется, а не на каждой букве
   box.classList.toggle('fresh', !topEl.classList.contains('typing'));
-  box.innerHTML = sugList.map(x =>
+  box.innerHTML = stripExtra || sugList.map(x =>
     `<div class="${x === fixTarget ? 'fix' : ''}" data-s="${esc(x)}">${esc(x)}</div>`).join('');
   updateChip();
 }
 function setSuggest(on) { sugOn = !!on; setWord(curWord); }
 $('sugg').addEventListener('click', e => {
+  const cl = e.target.closest('[data-calc]'), fo = e.target.closest('[data-fancyoff]');
+  if (fo) { A.haptic(); setFancy(null); return; }
+  if (cl) {                                        // тап по ответу — вставить его
+    A.haptic();
+    const b = ctxBefore.replace(/\s+$/, '');
+    OUT.type(/=$/.test(b) ? (/\s$/.test(ctxBefore) ? '' : ' ') + cl.dataset.calc : (/\s$/.test(ctxBefore) ? '' : ' ') + '= ' + cl.dataset.calc);
+    return;
+  }
   const c = e.target.closest('[data-s]');
   if (!c) return;
   A.haptic();
@@ -1527,8 +1622,10 @@ function stSave() {
   if (A.setKV) A.setKV('stats', v); else store('stats', v);
 }
 function stat(k, n = 1) {
-  if (MODE) return;
+  if (MODE || isIncog()) return;
   const s = stLoad(), d = dayKey();
+  if (k === 'w') { const h = new Date().getHours(); if (h >= 2 && h < 5) s.night = 1; if (h >= 5 && h < 7) s.early = 1; }
+  clearTimeout(achT); achT = setTimeout(checkAch, 1200);
   s[k] = (s[k] || 0) + n;
   if (k === 'w' || k === 'c') { const day = s.days[d] || (s.days[d] = { w: 0, c: 0 }); day[k] += n; }
   if (!stT) stT = setTimeout(stSave, 3000);
@@ -1568,7 +1665,10 @@ function renderStats() {
       <div><b>${fmt(s.fix)}</b><span>опечаток исправлено</span></div>
       <div><b>${fmt(s.sw)}</b><span>слов свайпом</span></div>
       <div><b>${fmt(s.emo)}</b><span>эмодзи</span></div>
-    </div>`;
+    </div>
+    <div class="achh">Ачивки · ${ACH.filter(a => (s.ach || {})[a.id]).length} из ${ACH.length}</div>
+    <div class="achs">${ACH.map(a => { const got = (s.ach || {})[a.id], [v, max] = a.prog(s);
+      return `<div class="${got ? 'got' : ''}"><b>${a.ic}</b><span>${a.name}</span><small>${got ? a.desc : (max > 1 ? fmt(Math.min(v, max)) + ' / ' + fmt(max) : a.desc)}</small></div>`; }).join('')}</div>`;
 }
 
 // =====================================================================
@@ -1596,6 +1696,7 @@ function checkEgg(t) {
     if (i > 0 && LETTER_RE.test(low[i - 1])) continue;
     eggAt = performance.now();
     playEgg(e);
+    if (!MODE && !isIncog()) { const st = stLoad(), id = EGGS.indexOf(e); st.eggs = st.eggs || []; if (!st.eggs.includes(id)) { st.eggs.push(id); stat('eggn', 0); } }
     return;
   }
 }
@@ -1756,6 +1857,264 @@ const LOCAL_ACT = {
 };
 
 // =====================================================================
+// КРАСИВЫЕ ШРИФТЫ ДЛЯ НИКОВ: 𝓹𝓻𝓲𝓶𝓶, 𝕡𝕣𝕚𝕞𝕞, ⓟⓡⓘⓜⓜ… (обычные символы Юникода — работают везде)
+// =====================================================================
+let fancy = null;
+const MATH = (A, a, d, ex = {}) => ch => {
+  if (ex[ch]) return ex[ch];
+  const c = ch.codePointAt(0);
+  if (c >= 65 && c <= 90) return String.fromCodePoint(A + c - 65);
+  if (c >= 97 && c <= 122) return String.fromCodePoint(a + c - 97);
+  if (d && c >= 48 && c <= 57) return String.fromCodePoint(d + c - 48);
+  return ch;
+};
+const MAPSTR = (low, dig) => { const L = Array.from(low), D = dig ? Array.from(dig) : null; return ch => {
+  const c = ch.toLowerCase().codePointAt(0);
+  if (c >= 97 && c <= 122) return L[c - 97];
+  if (D && c >= 48 && c <= 57) return D[c - 48];
+  return ch; }; };
+const COMB = mark => ch => /[\p{L}\p{N}]/u.test(ch) ? ch + mark : ch;
+const FANCY = [
+  ['script', 'Рукописный', MATH(0x1D4D0, 0x1D4EA, 0x1D7CE)],
+  ['bold', 'Жирный', MATH(0x1D400, 0x1D41A, 0x1D7CE)],
+  ['italic', 'Курсив', MATH(0x1D608, 0x1D622, 0)],
+  ['fraktur', 'Готика', MATH(0x1D56C, 0x1D586, 0x1D7CE)],
+  ['double', 'Контурный', MATH(0x1D538, 0x1D552, 0x1D7D8, { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' })],
+  ['mono', 'Моно', MATH(0x1D670, 0x1D68A, 0x1D7F6)],
+  ['circle', 'В кружках', ch => { const c = ch.codePointAt(0);
+    if (c >= 65 && c <= 90) return String.fromCodePoint(0x24B6 + c - 65);
+    if (c >= 97 && c <= 122) return String.fromCodePoint(0x24D0 + c - 97);
+    if (c === 48) return '⓪'; if (c >= 49 && c <= 57) return String.fromCodePoint(0x2460 + c - 49); return ch; }],
+  ['square', 'В квадратах', ch => { const c = ch.toUpperCase().codePointAt(0); return c >= 65 && c <= 90 ? String.fromCodePoint(0x1F130 + c - 65) : ch; }],
+  ['wide', 'Широкий', ch => { const c = ch.codePointAt(0); return c >= 33 && c <= 126 ? String.fromCodePoint(0xFF01 + c - 33) : ch; }],
+  ['small', 'Капитель', MAPSTR('ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ')],
+  ['super', 'Надстрочный', MAPSTR('ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖᑫʳˢᵗᵘᵛʷˣʸᶻ', '⁰¹²³⁴⁵⁶⁷⁸⁹')],
+  ['strike', 'Зачёркнутый', COMB('̶')],
+  ['under', 'Подчёркнутый', COMB('̲')],
+];
+function fancyMap(t, id) { const f = FANCY.find(x => x[0] === id); if (!f) return t; let o = ''; for (const ch of t) o += f[2](ch); return o; }
+function fancyName(id) { const f = FANCY.find(x => x[0] === id); return f ? fancyMap('Aa', id) + '  ' + f[1] + ' · выключить' : ''; }
+function setFancy(id) {
+  fancy = id || null;
+  $('fntBtn').classList.toggle('on', !!fancy);
+  if (panel === 'fnt') openPanel(false);
+  sugSig = ''; setWord(curWord);
+}
+function renderFnt() {
+  $('fntList').innerHTML = `<div class="fnote">Для ников и подписей — работает в Telegram, TikTok, Instagram. Кириллицу меняют только «зачёркнутый» и «подчёркнутый».</div>`
+    + (fancy ? `<div class="card fn off" data-fancy=""><div class="ct">Обычный текст</div><small>выключить</small></div>` : '')
+    + FANCY.map(([id, n]) => `<div class="card fn ${fancy === id ? 'sel' : ''}" data-fancy="${id}"><div class="ct">${esc(fancyMap('PRIMM keyboard 2026', id))}</div><small>${n}</small></div>`).join('');
+}
+$('fntList').addEventListener('click', e => {
+  const c = e.target.closest('[data-fancy]'); if (!c) return;
+  A.haptic(); setFancy(c.dataset.fancy);
+});
+
+// =====================================================================
+// КАЛЬКУЛЯТОР В ТЕКСТЕ: пишешь "290 умножить на 3" — сверху видно "= 870"
+// =====================================================================
+function evalExpr(src) {
+  const s = src.replace(/\s+/g, ''); let i = 0;
+  const num = () => { const m = s.slice(i).match(/^\d*\.?\d+/); if (!m) throw 0; i += m[0].length; return parseFloat(m[0]); };
+  function prim() {
+    if (s[i] === '(') { i++; const v = add(); if (s[i] === ')') i++; else throw 0; return v; }
+    if (s[i] === '-') { i++; return -prim(); }
+    if (s[i] === '+') { i++; return prim(); }
+    let v = num(); while (s[i] === '%') { i++; v /= 100; } return v;
+  }
+  function pow() { const b = prim(); if (s[i] === '^') { i++; return Math.pow(b, pow()); } return b; }
+  function mul() { let v = pow(); while (s[i] === '*' || s[i] === '/') { const o = s[i++], r = pow(); v = o === '*' ? v * r : v / r; } return v; }
+  function add() {
+    let v = mul();
+    while (s[i] === '+' || s[i] === '-') {
+      const o = s[i++], j = i; let r = mul();
+      if (/^[\d.]+%$/.test(s.slice(j, i))) r = v * r;          // 200 + 10% = 220
+      v = o === '+' ? v + r : v - r;
+    }
+    return v;
+  }
+  try { const v = add(); return i === s.length ? v : null; } catch (e) { return null; }
+}
+const CALC_WORDS = [
+  [/умножить\s+на|умножь\s+на|помножить\s+на|умножить|умножь|times|multiplied\s+by/g, '*'],
+  [/разделить\s+на|поделить\s+на|делить\s+на|раздели\s+на|подели\s+на|деленное\s+на|делённое\s+на|divided\s+by/g, '/'],
+  [/плюс|plus/g, '+'], [/минус|minus/g, '-'], [/в\s+степени|to\s+the\s+power\s+of/g, '^'],
+];
+function calcOf(text) {
+  if (!text || !/\d/.test(text)) return null;
+  let s = text.slice(-80).toLowerCase();
+  for (const [re, r] of CALC_WORDS) s = s.replace(re, ' ' + r + ' ');
+  s = s.replace(/[×·∙]/g, '*').replace(/[÷:]/g, '/').replace(/[−–—]/g, '-')
+    .replace(/(\d)\s*[xх]\s*(?=\d)/g, '$1*').replace(/(\d),(\d)/g, '$1.$2').replace(/\s*=\s*$/, '').replace(/\s+$/, '');
+  const m = s.match(/[\d.()+\-*/^%\s]+$/);
+  if (!m) return null;
+  let e = m[0].replace(/^[^\d(\-]+/, '').trim();
+  if (!/\d\s*%?\s*\)?\s*[+\-*/^]\s*\(?\s*-?\s*\d/.test(e)) return null;     // нужен хотя бы один знак между числами
+  const flat = e.replace(/\s/g, '');
+  if (/^\+?\d+(-\d+){2,}$/.test(flat) || /^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(flat)) return null;   // телефон или дата
+  const v = evalExpr(e);
+  if (v === null || !isFinite(v)) return null;
+  const r = Math.abs(v) >= 1e15 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(4) : (+v.toPrecision(12)).toLocaleString('ru-RU', { maximumFractionDigits: 8 });
+  let expr = flat.replace(/(?<=[\d)%])([+\-*/^])/g, ' $1 ').replace(/\*/g, '×').replace(/\//g, '÷').replace(/ - /g, ' − ').replace(/\./g, ',');
+  if (expr.length > 26) expr = '…' + expr.slice(-25);
+  return { expr, res: r };
+}
+
+// =====================================================================
+// ТРАНСЛИТ: на английской раскладке пишешь "privet" — получается "привет"
+// =====================================================================
+const TL_MULTI = [['shch', ['щ']], ['sch', ['щ']], ['zh', ['ж']], ['kh', ['х']], ['ts', ['ц']], ['ch', ['ч']], ['sh', ['ш']],
+  ['yu', ['ю']], ['ya', ['я']], ['yo', ['ё', 'йо']], ['ye', ['е', 'йе']], ['ju', ['ю']], ['ja', ['я']], ['jo', ['ё']], ['je', ['е']], ['ia', ['ия', 'я']]];
+const TL_ONE = { a: ['а'], b: ['б'], c: ['ц', 'к', 'с'], d: ['д'], e: ['е', 'э'], f: ['ф'], g: ['г'], h: ['х'], i: ['и', 'й'], j: ['й', 'ж'],
+  k: ['к'], l: ['л'], m: ['м'], n: ['н'], o: ['о'], p: ['п'], q: ['к'], r: ['р'], s: ['с'], t: ['т'], u: ['у', 'ю'], v: ['в'],
+  w: ['в', 'ш'], x: ['кс', 'х'], y: ['ы', 'й', 'у'], z: ['з'], "'": ['ь'] };
+function translitOf(w) {
+  const lw = w.toLowerCase(); if (lw.length < 2) return null;
+  const out = [];
+  (function go(i, acc) {
+    if (out.length >= 300) return;
+    if (i >= lw.length) { out.push(acc); return; }
+    for (const [lat, ru] of TL_MULTI) if (lw.startsWith(lat, i)) for (const r of ru) go(i + lat.length, acc + r);
+    for (const r of TL_ONE[lw[i]] || [lw[i]]) go(i + 1, acc + r);
+  })(0, '');
+  let best = out[0], bc = 0;
+  for (const v of out) { const c = countOf('ru', v.replace(/ё/g, 'е')); if (c > bc) { bc = c; best = v; } }
+  const ec = countOf('en', lw);
+  if (bc < 17 && ec >= 17) return null;                           // похоже на английское слово — не трогаем
+  const word = w[0] === w[0].toUpperCase() ? best[0].toUpperCase() + best.slice(1) : best;
+  return { word, auto: bc >= 17 ? bc >= ec * .5 : ec === 0 };
+}
+
+// =====================================================================
+// КАОМОДЗИ
+// =====================================================================
+const KAO = ['(◕‿◕)', '(｡♥‿♥｡)', '( ͡° ͜ʖ ͡°)', '(╯°□°)╯︵ ┻━┻', '┬─┬ノ( º _ ºノ)', '¯\\_(ツ)_/¯', 'ʕ•ᴥ•ʔ', '(づ｡◕‿‿◕｡)づ',
+  '(ノ◕ヮ◕)ノ*:･ﾟ✧', '(✿◠‿◠)', '(≧◡≦)', '(ಥ﹏ಥ)', '(╥_╥)', '(¬‿¬)', '(ง •̀_•́)ง', '(•_•)', '( •_•)>⌐■-■', '(⌐■_■)',
+  'ᕦ(ò_óˇ)ᕤ', '(っ˘ڡ˘ς)', '(=^･ω･^=)', '(ᵔᴥᵔ)', '(◍•ᴗ•◍)', '(˘･_･˘)', '(｡•́︿•̀｡)', '(⊙_⊙)', '(°ロ°)', '(⁄ ⁄•⁄ω⁄•⁄ ⁄)',
+  '(*^▽^*)', '(＾▽＾)', '٩(◕‿◕)۶', '(☞ﾟヮﾟ)☞', '☜(ﾟヮﾟ☜)', '(｡◕‿◕｡)', '(╬ಠ益ಠ)', '(ಠ_ಠ)', '(ノಠ益ಠ)ノ彡┻━┻', '(￣▽￣)',
+  '(￣ω￣)', '(´・ω・`)', '( ˘ ³˘)♥', '(っ◔◡◔)っ ♥', '♡(˃͈ દ ˂͈ ༶ )', '(˶ᵔ ᵕ ᵔ˶)', '(•̀ᴗ•́)و', '(¬_¬\")', '(-_-) zzZ', 'ヽ(°〇°)ﾉ'];
+
+// =====================================================================
+// АЧИВКИ (по статистике)
+// =====================================================================
+let achT = 0;
+const maxDay = s => Math.max(0, ...Object.values(s.days || {}).map(d => d.w || 0));
+function streakOf(s) {
+  let n = 0; const d = new Date();
+  if (!((s.days || {})[dayKey(d)] || {}).w) d.setDate(d.getDate() - 1);
+  while (((s.days || {})[dayKey(d)] || {}).w > 0) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const ACH = [
+  { id: 'w100', ic: '🐣', name: 'Первые шаги', desc: '100 слов', prog: s => [s.w, 100] },
+  { id: 'w1k', ic: '✍️', name: 'Тысячник', desc: '1 000 слов', prog: s => [s.w, 1000] },
+  { id: 'w10k', ic: '📚', name: 'Писатель', desc: '10 000 слов', prog: s => [s.w, 10000] },
+  { id: 'w100k', ic: '👑', name: 'Легенда', desc: '100 000 слов', prog: s => [s.w, 100000] },
+  { id: 'day', ic: '🏃', name: 'Марафон', desc: '1 000 слов за день', prog: s => [maxDay(s), 1000] },
+  { id: 'streak', ic: '🔥', name: 'Неделя подряд', desc: '7 дней подряд', prog: s => [streakOf(s), 7] },
+  { id: 'night', ic: '🦉', name: 'Ночная сова', desc: 'печатал после 2 ночи', prog: s => [s.night ? 1 : 0, 1] },
+  { id: 'early', ic: '🐦', name: 'Ранняя пташка', desc: 'печатал до 7 утра', prog: s => [s.early ? 1 : 0, 1] },
+  { id: 'emo', ic: '🤪', name: 'Эмодзи-маньяк', desc: '500 эмодзи', prog: s => [s.emo, 500] },
+  { id: 'sw', ic: '🌊', name: 'Свайп-мастер', desc: '500 слов свайпом', prog: s => [s.sw, 500] },
+  { id: 'fix', ic: '🛟', name: 'Т9 спас', desc: '100 исправлений', prog: s => [s.fix, 100] },
+  { id: 'eggs', ic: '🥚', name: 'Охотник', desc: '3 разные пасхалки', prog: s => [(s.eggs || []).length, 3] },
+];
+function checkAch() {
+  if (MODE || isIncog()) return;
+  const s = stLoad(); s.ach = s.ach || {};
+  const fresh = ACH.filter(a => { const [v, m] = a.prog(s); return !s.ach[a.id] && v >= m; });
+  if (!fresh.length) return;
+  for (const a of fresh) s.ach[a.id] = Date.now();
+  stSave();
+  toast(`🏆 Ачивка: ${fresh[0].name}` + (fresh.length > 1 ? ` и ещё ${fresh.length - 1}` : ''));
+  if (cfg.eggs && !cfg.lite) playEgg({ kind: 'burst', em: ['🏆', '✨', '⭐', '🎉'] });
+  if (panel === 'set') renderStats();
+}
+
+// =====================================================================
+// ИНКОГНИТО: ничего не запоминаем (слова, буфер, статистика, недавние эмодзи)
+// =====================================================================
+let incogAuto = false;
+function isIncog() { return !!cfg.incog || incogAuto; }
+function setIncogAuto(v) { incogAuto = !!v; applyIncog(); }
+function applyIncog() { document.body.classList.toggle('incog', isIncog()); if (A.setIncog) A.setIncog(isIncog()); }
+
+// =====================================================================
+// ЖИВОЙ ФОН: Галактика, Северное сияние, Сакура — анимация целиком на видеокарте
+// =====================================================================
+const LIVE = { galaxy: { color: 'violet', dark: true }, aurora: { color: 'teal', dark: true }, sakura: { color: 'pink', dark: false } };
+const LIVE_LIST = [['off', 'Выкл'], ['galaxy', 'Галактика'], ['aurora', 'Сияние'], ['sakura', 'Сакура']];
+const liveOn = () => !!LIVE[cfg.live] && MODE !== 'settings';
+const liveEl = $('live');
+let liveSig = '';
+function seeded(n) { const x = Math.sin(n * 91.7 + 13.1) * 43758.5453; return x - Math.floor(x); }
+function starLayer(W, H, n, seed) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  for (let i = 0; i < n; i++) {
+    const r = .35 + seeded(i + seed) ** 3 * 1.3;
+    x.globalAlpha = .45 + seeded(i * 3 + seed) * .55;
+    x.fillStyle = seeded(i * 7 + seed) < .2 ? '#d9c8ff' : '#fff';
+    x.beginPath(); x.arc(seeded(i * 5 + seed) * W, seeded(i * 11 + seed) * H, r, 0, 7); x.fill();
+  }
+  return c;
+}
+function liveBase(kind, W, H) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const blob = (px, py, r, col) => { const g = x.createRadialGradient(px * W, py * H, 0, px * W, py * H, r * W); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+  if (kind === 'galaxy') {
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0b0620'); g.addColorStop(1, '#170a33'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    blob(.18, .2, .7, 'rgba(120,50,255,.45)'); blob(.88, .75, .6, 'rgba(255,60,170,.28)'); blob(.62, .05, .45, 'rgba(50,100,255,.3)');
+    x.save(); x.translate(W / 2, H / 2); x.rotate(-.35); x.globalAlpha = .5;   // млечная полоса
+    for (let i = 0; i < 260; i++) { x.fillStyle = '#e8dcff'; x.globalAlpha = .15 + seeded(i + 400) * .4;
+      x.fillRect((seeded(i + 500) - .5) * W * 1.4, (seeded(i + 600) + seeded(i + 700) - 1) * H * .18, .9, .9); }
+    x.restore(); x.globalAlpha = 1;
+    x.drawImage(starLayer(W, H, 90, 1), 0, 0);
+  } else if (kind === 'aurora') {
+    const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#03101c'); g.addColorStop(1, '#062430'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.globalAlpha = .7; x.drawImage(starLayer(W, H, 60, 2), 0, 0); x.globalAlpha = 1;
+    blob(.3, .15, .6, 'rgba(40,255,170,.28)'); blob(.75, .3, .5, 'rgba(80,170,255,.22)'); blob(.5, 1.05, .6, 'rgba(120,60,255,.25)');
+  } else {
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fff0f6'); g.addColorStop(1, '#f6e2ff'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    blob(.15, .1, .55, 'rgba(255,170,205,.5)'); blob(.9, .85, .5, 'rgba(230,180,255,.45)'); blob(.6, .4, .35, 'rgba(255,255,255,.6)');
+  }
+  return c;
+}
+let liveStars = {};
+function liveLayers(kind, W, H) {
+  const sl = n => liveStars[n + W + 'x' + H] || (liveStars[n + W + 'x' + H] = starLayer(W, H, 45, n).toDataURL('image/png'));
+  if (kind === 'galaxy') return `<div class="lv-tw" style="background-image:url(${sl(31)})"></div><div class="lv-tw b" style="background-image:url(${sl(47)})"></div>`
+    + `<div class="lv-neb n1"></div><div class="lv-neb n2"></div><i class="lv-shoot"></i><i class="lv-shoot s2"></i>`;
+  if (kind === 'aurora') return `<div class="lv-au a1"></div><div class="lv-au a2"></div><div class="lv-au a3"></div><div class="lv-tw" style="background-image:url(${sl(53)})"></div>`;
+  let h = '<div class="lv-neb s1"></div>';
+  for (let i = 0; i < 18; i++) {
+    const sz = 9 + seeded(i + 900) * 9, dur = 7 + seeded(i + 950) * 6;
+    h += `<i class="lv-pt" style="left:${(seeded(i + 800) * 100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${(sz * .8).toFixed(1)}px;`
+      + `--dx:${((seeded(i + 850) - .5) * 120).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(seeded(i + 870) * dur).toFixed(1)}s;opacity:${(.6 + seeded(i + 990) * .4).toFixed(2)}"></i>`;
+  }
+  return h;
+}
+function applyLive(force) {
+  const on = liveOn(), W = Math.max(1, innerWidth), H = Math.max(1, innerHeight);
+  const sig = on ? [cfg.live, W, H, !!cfg.lite].join('|') : 'off';
+  if (sig === liveSig && !force) return;
+  const was = !!liveSig && liveSig !== 'off';
+  liveSig = sig;
+  document.body.classList.toggle('haslive', on);
+  if (!on) {
+    liveEl.innerHTML = '';
+    if (was) { hasBg = false; bgUrl = ''; frostImg = null; bgVer = -1; document.body.classList.remove('hasbg'); applyTheme(); loadBg(); makeFrost(true); }
+    return;
+  }
+  const cv = liveBase(cfg.live, W, H);
+  frostImg = cv; bgUrl = cv.toDataURL('image/jpeg', .9); hasBg = true;
+  document.body.classList.add('hasbg');
+  liveEl.innerHTML = cfg.lite ? '' : liveLayers(cfg.live, W, H);
+  applyTheme(); makeFrost(true);
+}
+let liveRT = 0;
+addEventListener('resize', () => { clearTimeout(liveRT); liveRT = setTimeout(() => applyLive(), 200); });
+
+// =====================================================================
 // ПОИСК ЭМОДЗИ: печатаешь "змея", "ржака", "heart" — ниже появляются эмодзи
 // =====================================================================
 const es = { on: false, q: '', res: [] };
@@ -1846,6 +2205,7 @@ keysEl.addEventListener('pointerdown', e => {
 
   if (s.k === 'bksp') {
     smartBackspace();
+    ctxBefore = Array.from(ctxBefore).slice(0, -1).join('');   // для жеста "стереть слово" до ответа приложения
     bkRepeat(s);
   } else if (el.dataset.pop) {
     // зажатая точка: панелька со знаками препинания
@@ -2027,11 +2387,39 @@ function enterCursor(s, x, y) {
   A.haptic();
 }
 function exitCursor() { keysEl.classList.remove('cursor'); }
+// жест на ⌫: повёл влево — стираем по слову
+window.addEventListener('pointermove', e => {
+  const s = active.get(e.pointerId);
+  if (!s || s.k !== 'bksp' || !cfg.gest) return;
+  const dx = s.x0 - e.clientX;
+  const want = Math.floor((dx - 30) / 40) + 1;
+  if (dx < 30 || want <= (s.wd || 0)) return;
+  clearTimeout(s.t); clearInterval(s.r);
+  while ((s.wd || 0) < want) { s.wd = (s.wd || 0) + 1; deleteWord(); }
+  A.haptic();
+});
+function deleteWord() {
+  const m = ctxBefore.match(/(?:[\p{L}\p{N}'_-]+|[^\s\p{L}\p{N}]+)?\s*$/u);
+  const n = m && m[0] ? Array.from(m[0]).length : 0;
+  if (!n) { A.backspace(); return; }
+  const units = m[0].length;
+  if (A.replaceWord) A.replaceWord(units, ''); else for (let i = 0; i < n; i++) A.backspace();
+  ctxBefore = ctxBefore.slice(0, ctxBefore.length - units);
+  tail = '';
+}
 window.addEventListener('pointermove', e => {
   const s = active.get(e.pointerId);
   if (!s || !s.space) return;
+  // жест: смахнул пробел вниз — спрятать клавиатуру
+  if (cfg.gest && !s.cur && !s.hid && e.clientY - s.y0 > 42 && Math.abs(e.clientX - s.x0) < 30) {
+    s.hid = true; s.pending = false; clearTimeout(s.t);
+    A.haptic(); if (A.hideKb) A.hideKb();
+    return;
+  }
+  if (s.hid) return;
   if (!s.cur) {
     if (Math.abs(e.clientX - s.x0) < 14) return;      // повёл по пробелу — тоже курсор
+    if (cfg.gest && e.clientY - s.y0 > 20 && Math.abs(e.clientX - s.x0) < 30) return;   // похоже на жест вниз
     enterCursor(s, e.clientX, e.clientY);
     return;
   }
@@ -2243,7 +2631,7 @@ function clipAge() {
 }
 function updateChip() {
   const age = clipAge(), fresh = age < 120000;
-  const typing = sugList.length > 0 && !panel && !(age < 15000);
+  const typing = (sugList.length > 0 || !!stripExtra) && !panel && !(age < 15000 && !stripExtra);
   topEl.classList.toggle('typing', typing);
   chip.classList.toggle('hidden', !fresh || !!panel || typing);
   if (fresh) $('chipText').textContent = clips[0].replace(/\s+/g, ' ');
@@ -2266,6 +2654,9 @@ function openPanel(name) {
   emoBtn.classList.toggle('on', panel === 'emo');
   $('phrPanel').classList.toggle('hidden', panel !== 'phr');
   $('phrBtn').classList.toggle('on', panel === 'phr');
+  $('fntPanel').classList.toggle('hidden', panel !== 'fnt');
+  $('fntBtn').classList.toggle('on', panel === 'fnt' || !!fancy);
+  if (panel === 'fnt') renderFnt();
   if (panel === 'phr') renderPhr();
   placeOneBar();
   if (panel === 'emo') showEmoji(); else stopEmoBksp();
@@ -2292,16 +2683,17 @@ function emoCells(list) { return list.map(e => `<div class="em">${e}</div>`).joi
 function showEmoji() {
   if (!emoBuilt) {
     let h = '<div class="es" data-sec="recent"><div class="eh">Недавние</div><div class="eg" id="recentGrid"></div></div>';
+    h += `<div class="es" data-sec="kao"><div class="eh">Каомодзи</div><div class="eg kao">${KAO.map(k => `<div class="em">${esc(k)}</div>`).join('')}</div></div>`;
     for (const c of EMOJI) h += `<div class="es" data-sec="${c.id}"><div class="eh">${c.title}</div><div class="eg">${emoCells(c.list.split(' '))}</div></div>`;
     emoGrid.innerHTML = h;
     emoBuilt = true;
   }
   emoBar.innerHTML = `<div class="eb" data-abc>${lang === 'ru' ? 'АБВ' : 'ABC'}</div><div class="eb es" data-esearch>${ICON.search}</div>`
-    + '<div class="et" data-go="recent">🕘</div>'
+    + '<div class="et" data-go="recent">🕘</div><div class="et kt" data-go="kao">ツ</div>'
     + EMOJI.map(c => `<div class="et" data-go="${c.id}">${c.icon}</div>`).join('')
     + `<div class="eb" id="emoBksp">${ICON.bksp}</div>`;
   const rg = $('recentGrid');
-  rg.innerHTML = emoCells(recent);
+  rg.innerHTML = recent.map(e => `<div class="em${e.length > 4 && !/\p{Extended_Pictographic}/u.test(e) ? ' kw' : ''}">${esc(e)}</div>`).join('');
   rg.parentElement.classList.toggle('hidden', !recent.length);
   emoGrid.scrollTop = 0;
   markTab();
@@ -2321,6 +2713,7 @@ emoGrid.addEventListener('click', e => {
   const em = cell.textContent;
   A.haptic();
   OUT.type(em);
+  if (isIncog()) return;
   recent = [em, ...recent.filter(x => x !== em)].slice(0, 24);
   store('recent', JSON.stringify(recent));
 });
@@ -2389,6 +2782,7 @@ const FONTS = [
 let cfg = { style: 'm3', color: 'you', mode: 'auto', font: 'system', size: 'm', sugg: true, autofix: true, swipe: true, digits: false, snow: false,
   lite: false, blur: 0, learn: true, predict: true, sound: 'off', vol: 60,
   eggs: true, sched: false, from: 21, to: 7, one: 'off',
+  calc: true, translit: false, incog: false, gest: true, live: 'off',
   phr: ['Скоро буду!', 'Ок, договорились 👍', 'Перезвоню позже', 'Спасибо!'] };
 const CFG0 = { ...cfg };
 try { Object.assign(cfg, JSON.parse(store('cfg') || '{}')); } catch (e) {}
@@ -2397,7 +2791,7 @@ function reloadCfg() {
   let c = null;
   try { c = JSON.parse(store('cfg') || '{}'); } catch (e) { return; }
   cfg = Object.assign({ ...CFG0 }, c);
-  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne();
+  loadFont(); applyTheme(); applySize(); applySnow(); applySound(); applyOne(); applyLive(); applyIncog();
   lastSig = ''; render();
   if (panel === 'set' || MODE === 'settings') renderSettings();
 }
@@ -2459,12 +2853,13 @@ function applyTheme() {
     document.body.classList.toggle('dark', dk);
     return;
   }
-  const t = themeFor(cfg.color, isDark());
+  const LV = liveOn() ? LIVE[cfg.live] : null;
+  const t = LV ? themeFor(LV.color, LV.dark) : themeFor(cfg.color, isDark());
   const root = document.documentElement.style;
   for (const k in t) root.setProperty('--' + k, t[k]);
   root.setProperty('--font', (FONTS.find(f => f.id === cfg.font) || FONTS[0]).css);
   document.body.classList.toggle('uj', cfg.font === 'unbounded');
-  document.body.classList.toggle('dark', isDark());
+  document.body.classList.toggle('dark', LV ? LV.dark : isDark());
   document.body.classList.toggle('lite', !!cfg.lite);
   for (const st of STYLES) document.body.classList.toggle('st-' + st.id, cfg.style === st.id);
   if (A.setNavColor) A.setNavColor(toHex(t.bg));
@@ -2496,7 +2891,11 @@ function renderSettings() {
     + `<div class="tgr" data-tg="autofix"><div>Автозамена<small>исправляет опечатки по пробелу</small></div><div class="tg ${cfg.autofix ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="learn"><div>Учиться на моём письме<small>запоминает твои слова и сленг</small></div><div class="tg ${cfg.learn ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="predict"><div>Следующее слово<small>подсказывает после пробела</small></div><div class="tg ${cfg.predict ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="calc"><div>Калькулятор в тексте 🧮<small>пишешь «90*3» — сверху видно ответ</small></div><div class="tg ${cfg.calc ? 'on' : ''}"></div></div>`
+    + `<div class="tgr" data-tg="translit"><div>Транслит<small>на английской раскладке: privet → привет</small></div><div class="tg ${cfg.translit ? 'on' : ''}"></div></div>`
     + `<div class="tgr btn" data-forget>${udSize() ? `Забыть выученное (${udSize()} слов)` : 'Выученных слов пока нет'}</div>`;
+  $('priv').innerHTML = `<div class="tgr" data-tg="incog"><div>Инкогнито 🕶<small>не запоминать слова, буфер и статистику · в паролях включается само</small></div><div class="tg ${cfg.incog ? 'on' : ''}"></div></div>`;
+  $('liveSeg').innerHTML = LIVE_LIST.map(([id, n]) => `<div class="${cfg.live === id ? 'sel' : ''}" data-live="${id}">${n}</div>`).join('');
   $('perf').innerHTML = `<div class="tgr" data-tg="lite"><div>Турбо-режим ⚡<small>без анимаций и теней — если клавиатура лагает</small></div><div class="tg ${cfg.lite ? 'on' : ''}"></div></div>`;
   const blurOk = hasBg || cfg.style === 'glass' || cfg.style === 'matte';
   $('blurBox').innerHTML = blurOk
@@ -2504,6 +2903,7 @@ function renderSettings() {
   $('fx').innerHTML =
     `<div class="tgr" data-tg="digits"><div>Цифры над буквами<small>подписи на верхнем ряду</small></div><div class="tg ${cfg.digits ? 'on' : ''}"></div></div>`
     + `<div class="tgr" data-tg="snow"><div>Снег ❄️<small>новогодний снегопад</small></div><div class="tg ${cfg.snow ? 'on' : ''}"></div></div>`;
+  $('fx').innerHTML += `<div class="tgr" data-tg="gest"><div>Жесты<small>⌫ влево — стереть слово · пробел вниз — спрятать</small></div><div class="tg ${cfg.gest ? 'on' : ''}"></div></div>`;
   $('fx').innerHTML += `<div class="tgr" data-tg="eggs"><div>Пасхалки 🎉<small>«люблю», «с днём рождения», «ахах»…</small></div><div class="tg ${cfg.eggs ? 'on' : ''}"></div></div>`;
   const hh = h => String(h).padStart(2, '0') + ':00';
   $('sched').innerHTML = `<div class="tgr" data-tg="sched"><div>Тёмная по расписанию<small>${cfg.sched ? 'с ' + hh(cfg.from) + ' до ' + hh(cfg.to) : 'вечером тёмная, днём светлая'}</small></div><div class="tg ${cfg.sched ? 'on' : ''}"></div></div>`
@@ -2557,6 +2957,8 @@ setPanel.addEventListener('click', e => {
     return;
   }
   const sch = e.target.closest('[data-sch]'), one = e.target.closest('[data-one]'), phd = e.target.closest('[data-phdel]');
+  const lv = e.target.closest('[data-live]');
+  if (lv) { A.haptic(); cfg.live = lv.dataset.live; saveCfg(); applyLive(); return; }
   if (sch) {
     A.haptic();
     const [k, d] = sch.dataset.sch.split(',');
@@ -2582,7 +2984,9 @@ setPanel.addEventListener('click', e => {
   if (tg) {
     cfg[tg.dataset.tg] = !cfg[tg.dataset.tg];
     if (tg.dataset.tg === 'digits') { lastSig = ''; render(); }
-    if (tg.dataset.tg === 'snow' || tg.dataset.tg === 'lite') applySnow();
+    if (tg.dataset.tg === 'snow' || tg.dataset.tg === 'lite') { applySnow(); applyLive(true); }
+    if (tg.dataset.tg === 'incog') applyIncog();
+    if (tg.dataset.tg === 'calc' || tg.dataset.tg === 'translit') setWord(curWord);
   }
   if (d) cfg.color = d.dataset.c;
   if (m) cfg.mode = m.dataset.m;
@@ -2618,6 +3022,7 @@ setPanel.addEventListener('change', e => {
 // ---------- своё фото на фоне ----------
 let hasBg = false, bgVer = -1;
 function loadBg() {
+  if (liveOn()) { applyLive(); return; }
   if (!A.bgVersion) return;
   const v = A.bgVersion();
   if (v === bgVer) return;
@@ -2770,6 +3175,9 @@ phrBtn.innerHTML = ICON.phr;
 phrBtn.addEventListener('click', () => { A.haptic(); openPanel(panel === 'phr' ? false : 'phr'); });
 $('phIco').innerHTML = ICON.phr; $('phOk').innerHTML = ICON.check; $('phClose').innerHTML = ICON.close;
 $('oneFlip').innerHTML = ICON.flip; $('oneOff').innerHTML = ICON.expand;
+$('fntBtn').innerHTML = `<b class="fa">𝒜</b>`;
+$('fntBtn').addEventListener('click', () => { A.haptic(); openPanel(panel === 'fnt' ? false : 'fnt'); });
+applyLive(); applyIncog();
 // тёмная по расписанию: раз в минуту проверяем время
 let lastDark = isDark();
 setInterval(() => { const d = isDark(); if (d !== lastDark) { lastDark = d; applyTheme(); } }, 60000);
@@ -2794,6 +3202,7 @@ if (MODE === 'settings') {
     fx: '<path d="M5 19L15 9M14 4v3M19 9h-3M17.5 5.5l-2 2M10 4.5l.6 1.4M19.5 14l-1.4-.6"/><path d="M15 9l1.5 1.5"/>',
     perf: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
     stats: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
+    priv: '<path d="M3 11c3-1 6-1 9 0s6 1 9 0"/><circle cx="7.5" cy="14.5" r="3"/><circle cx="16.5" cy="14.5" r="3"/><path d="M10.5 14.5h3"/>',
     phr: '<path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-6l-4 4v-4H7a3 3 0 0 1-3-3z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>',
     share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
   };
