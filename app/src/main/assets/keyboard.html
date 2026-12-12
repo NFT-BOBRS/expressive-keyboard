@@ -656,6 +656,8 @@ body.pagemode [data-g=share] .gi{border-radius:50% 50% 18px 50%;background:var(-
 #fntList .card.sel{background:var(--accent);color:var(--onAccent);border-radius:24px}
 #fntList .card.off .ct{font-weight:600}
 .fnote{font-size:12px;opacity:.6;padding:4px 8px 2px;line-height:1.35}
+.fsec{font-size:12.5px;font-weight:700;padding:8px 8px 0;opacity:.8}
+.fsec span{font-weight:500;opacity:.6}
 #sugg .xtra{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:19px;padding:0 14px;
   background:var(--fn);color:var(--fnText);font-size:15px;animation:pop .45s var(--spring) backwards;white-space:nowrap;overflow:hidden}
 #sugg .xtra.calc span{opacity:.75;overflow:hidden;text-overflow:ellipsis}
@@ -1907,38 +1909,67 @@ const MAPSTR = (low, dig) => { const L = Array.from(low), D = dig ? Array.from(d
   if (D && c >= 48 && c <= 57) return D[c - 48];
   return ch; }; };
 const COMB = mark => ch => /[\p{L}\p{N}]/u.test(ch) ? ch + mark : ch;
+// русские буквы: в Юникоде нет "красивых" кириллических алфавитов, поэтому берём похожие латинские
+// (а→a, р→p, т→T…), а в рукописных — как в русской прописи (т→m, п→n, и→u, ш→w, д→g)
+const CYR = s => Object.fromEntries(s.split(' ').map(p => [p[0], p.slice(1)]));
+const CYR_PRINT = CYR('аa еe ёë оo рp сc уy хx кk іi АA ВB ЕE ЁË КK МM НH ОO РP СC ТT УY ХX ЗZ');
+const CYR_CURS = { ...CYR_PRINT, ...CYR('тm пn иu шw дg вb мm йŭ гr') };
+const CYR_CAPS = { ...CYR_PRINT, ...CYR('вB мM нH тT кK аA еE оO рP сC уY хX') };      // для кружков/квадратов — заглавные
+const CYR_UP = { ...CYR_PRINT, ...CYR('тT вB мM нH кK') };                         // печатные: строчные т, в, м, н как заглавные
+const CYR_BOLD = { ...CYR_UP, п: '𝚷', П: '𝚷', г: '𝚪', Г: '𝚪', д: '𝚫', Д: '𝚫', л: '𝚲', Л: '𝚲', ф: '𝚽', Ф: '𝚽' };
+const CYR_DBL = { ...CYR_UP, п: 'ℿ', П: 'ℿ', г: 'ℾ', Г: 'ℾ' };
+const lookalike = (tab, f) => ch => tab[ch] ? f(tab[ch]) : f(ch);
+const SMALLCYR = CYR('аᴀ вʙ гᴦ еᴇ кᴋ лᴫ мᴍ нʜ оᴏ пᴨ рᴘ сᴄ тᴛ уʏ хx яᴙ шɯ');
+const SUPCYR = CYR('аᵃ еᵉ оᵒ рᵖ сᶜ уʸ хˣ кᵏ мᵐ тᵗ нᴴ вᴮ пⁿ иᵘ шʷ');
+const SEP = sep => (ch, prev) => /[\p{L}\p{N}]/u.test(ch) && prev && /[\p{L}\p{N}]/u.test(prev) ? sep + ch : ch;
 const FANCY = [
-  ['script', 'Рукописный', MATH(0x1D4D0, 0x1D4EA, 0x1D7CE)],
-  ['bold', 'Жирный', MATH(0x1D400, 0x1D41A, 0x1D7CE)],
-  ['italic', 'Курсив', MATH(0x1D608, 0x1D622, 0)],
-  ['fraktur', 'Готика', MATH(0x1D56C, 0x1D586, 0x1D7CE)],
-  ['double', 'Контурный', MATH(0x1D538, 0x1D552, 0x1D7D8, { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' })],
-  ['mono', 'Моно', MATH(0x1D670, 0x1D68A, 0x1D7F6)],
-  ['circle', 'В кружках', ch => { const c = ch.codePointAt(0);
+  // работают и для русских, и для английских букв
+  ['strike', 'Зачёркнутый', COMB('̶'), 1],
+  ['under', 'Подчёркнутый', COMB('̲'), 1],
+  ['dunder', 'Двойная черта', COMB('̳'), 1],
+  ['over', 'Черта сверху', COMB('̅'), 1],
+  ['slash', 'Косая черта', COMB('̸'), 1],
+  ['wave', 'Волна', COMB('̴'), 1],
+  ['hearts', 'Сердечки', SEP('♡'), 1],
+  ['stars', 'Звёздочки', SEP('✦'), 1],
+  ['spaced', 'Вразрядку', SEP(' '), 1],
+  ['small', 'Капитель', (ch => SMALLCYR[ch.toLowerCase()] || MAPSTR('ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ')(ch)), 1],
+  ['super', 'Надстрочный', (ch => SUPCYR[ch.toLowerCase()] || MAPSTR('ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖᑫʳˢᵗᵘᵛʷˣʸᶻ', '⁰¹²³⁴⁵⁶⁷⁸⁹')(ch)), 1],
+  // латинские алфавиты; русские буквы заменяются похожими
+  ['script', 'Рукописный', lookalike(CYR_CURS, MATH(0x1D4D0, 0x1D4EA, 0x1D7CE)), 0],
+  ['bold', 'Жирный', lookalike(CYR_BOLD, MATH(0x1D400, 0x1D41A, 0x1D7CE)), 0],
+  ['italic', 'Курсив', lookalike(CYR_CURS, MATH(0x1D608, 0x1D622, 0)), 0],
+  ['fraktur', 'Готика', lookalike(CYR_CURS, MATH(0x1D56C, 0x1D586, 0x1D7CE)), 0],
+  ['double', 'Контурный', lookalike(CYR_DBL, MATH(0x1D538, 0x1D552, 0x1D7D8, { C: 'ℂ', H: 'ℍ', N: 'ℕ', P: 'ℙ', Q: 'ℚ', R: 'ℝ', Z: 'ℤ' })), 0],
+  ['mono', 'Моно', lookalike(CYR_UP, MATH(0x1D670, 0x1D68A, 0x1D7F6)), 0],
+  ['circle', 'В кружках', lookalike(CYR_CAPS, ch => { const c = ch.codePointAt(0);
     if (c >= 65 && c <= 90) return String.fromCodePoint(0x24B6 + c - 65);
     if (c >= 97 && c <= 122) return String.fromCodePoint(0x24D0 + c - 97);
-    if (c === 48) return '⓪'; if (c >= 49 && c <= 57) return String.fromCodePoint(0x2460 + c - 49); return ch; }],
-  ['square', 'В квадратах', ch => { const c = ch.toUpperCase().codePointAt(0); return c >= 65 && c <= 90 ? String.fromCodePoint(0x1F130 + c - 65) : ch; }],
-  ['wide', 'Широкий', ch => { const c = ch.codePointAt(0); return c >= 33 && c <= 126 ? String.fromCodePoint(0xFF01 + c - 33) : ch; }],
-  ['small', 'Капитель', MAPSTR('ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ')],
-  ['super', 'Надстрочный', MAPSTR('ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖᑫʳˢᵗᵘᵛʷˣʸᶻ', '⁰¹²³⁴⁵⁶⁷⁸⁹')],
-  ['strike', 'Зачёркнутый', COMB('̶')],
-  ['under', 'Подчёркнутый', COMB('̲')],
+    if (c === 48) return '⓪'; if (c >= 49 && c <= 57) return String.fromCodePoint(0x2460 + c - 49); return ch; }), 0],
+  ['square', 'В квадратах', lookalike(CYR_CAPS, ch => { const c = ch.toUpperCase().codePointAt(0); return c >= 65 && c <= 90 ? String.fromCodePoint(0x1F130 + c - 65) : ch; }), 0],
+  ['wide', 'Широкий', lookalike(CYR_UP, ch => { const c = ch.codePointAt(0); return c >= 33 && c <= 126 ? String.fromCodePoint(0xFF01 + c - 33) : ch; }), 0],
 ];
-function fancyMap(t, id) { const f = FANCY.find(x => x[0] === id); if (!f) return t; let o = ''; for (const ch of t) o += f[2](ch); return o; }
+function fancyMap(t, id, prev) {
+  const f = FANCY.find(x => x[0] === id); if (!f) return t;
+  let o = '', p = prev === undefined ? Array.from(tail).pop() || '' : prev;
+  for (const ch of t) { const r = f[2](ch, p); o += r; p = ch; }
+  return o;
+}
 function fancyName(id) { const f = FANCY.find(x => x[0] === id); return f ? fancyMap('Aa', id) + '  ' + f[1] + ' · выключить' : ''; }
 function setFancy(id) {
   fancy = id || null;
   $('fntBtn').classList.toggle('on', !!fancy);
-  $('fntBtn').innerHTML = `<b class="fa">${fancy ? esc(fancyMap('A', fancy)) : '𝒜'}</b>`;
+  $('fntBtn').innerHTML = `<b class="fa">${fancy ? esc(fancyMap('А', fancy, '')) : '𝒜'}</b>`;
   menuBadge();
   if (panel === 'fnt') openPanel(false);
   sugSig = ''; setWord(curWord);
 }
 function renderFnt() {
-  $('fntList').innerHTML = `<div class="fnote">Для ников и подписей — работает в Telegram, TikTok, Instagram. Кириллицу меняют только «зачёркнутый» и «подчёркнутый».</div>`
+  const row = ([id, n]) => `<div class="card fn ${fancy === id ? 'sel' : ''}" data-fancy="${id}"><div class="ct">${esc(fancyMap('Привет PRIMM', id, ''))}</div><small>${n}</small></div>`;
+  $('fntList').innerHTML = `<div class="fnote">Для ников и подписей — работает в Telegram, TikTok, Instagram.</div>`
     + (fancy ? `<div class="card fn off" data-fancy=""><div class="ct">Обычный текст</div><small>выключить</small></div>` : '')
-    + FANCY.map(([id, n]) => `<div class="card fn ${fancy === id ? 'sel' : ''}" data-fancy="${id}"><div class="ct">${esc(fancyMap('PRIMM keyboard 2026', id))}</div><small>${n}</small></div>`).join('');
+    + `<div class="fsec">Для русского и английского</div>` + FANCY.filter(f => f[3]).map(row).join('')
+    + `<div class="fsec">Латинские шрифты <span>русские буквы — похожими</span></div>` + FANCY.filter(f => !f[3]).map(row).join('');
 }
 $('fntList').addEventListener('click', e => {
   const c = e.target.closest('[data-fancy]'); if (!c) return;
@@ -2187,7 +2218,7 @@ $('menuPanel').addEventListener('click', e => {
     renderMenu();
   }
 });
-function menuBadge() { $('menuBtn').dataset.badge = fancy ? fancyMap('A', fancy) : isIncog() ? '🕶' : ''; }
+function menuBadge() { $('menuBtn').dataset.badge = fancy ? fancyMap('А', fancy, '') : isIncog() ? '🕶' : ''; }
 
 // =====================================================================
 // ПОИСК ЭМОДЗИ: печатаешь "змея", "ржака", "heart" — ниже появляются эмодзи
