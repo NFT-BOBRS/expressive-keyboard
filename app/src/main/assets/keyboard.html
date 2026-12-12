@@ -35,6 +35,8 @@ svg{width:22px;height:22px;display:block}
 
 /* верхняя полоска */
 #top{position:relative;height:40px;flex:none;display:flex;align-items:center;gap:8px;touch-action:none}
+/* узкие экраны: 7 кнопок сверху должны влезать */
+@media (max-width:350px){#top{gap:4px}#top>.ib,#top>.sb{transform-origin:center;width:36px;height:36px;flex:none}#top>.sb .cookie{width:36px;height:36px}}
 .ib{
   width:40px;height:40px;flex:none;border-radius:50%;
   background:var(--fn);color:var(--fnText);display:grid;place-items:center;
@@ -1208,10 +1210,8 @@ function setWord(w) {
   if (w.toLowerCase() !== noFix) noFix = '';
   curWord = w;
   stripExtra = '';
-  if (fancy && !panel) {                           // красивый шрифт: подсказки не нужны, показываем, что он включён
-    sugList = []; fixTarget = null;
-    stripExtra = `<div class="xtra fancy" data-fancyoff><span>${esc(fancyName(fancy))}</span><i>${ICON.close}</i></div>`;
-    renderSug(); return;
+  if (fancy) {                                     // красивый шрифт: подсказки не нужны (верхняя панель остаётся — кнопка 𝒜 подсвечена)
+    sugList = []; fixTarget = null; renderSug(); return;
   }
   const calc = cfg.calc && !panel ? calcOf(ctxBefore) : null;
   if (calc) {                                      // в тексте пример — показываем ответ
@@ -1897,6 +1897,7 @@ function fancyName(id) { const f = FANCY.find(x => x[0] === id); return f ? fanc
 function setFancy(id) {
   fancy = id || null;
   $('fntBtn').classList.toggle('on', !!fancy);
+  $('fntBtn').innerHTML = `<b class="fa">${fancy ? esc(fancyMap('A', fancy)) : '𝒜'}</b>`;
   if (panel === 'fnt') openPanel(false);
   sugSig = ''; setWord(curWord);
 }
@@ -1948,10 +1949,11 @@ function calcOf(text) {
     .replace(/(\d)\s*[xх]\s*(?=\d)/g, '$1*').replace(/(\d),(\d)/g, '$1.$2').replace(/\s*=\s*$/, '').replace(/\s+$/, '');
   const m = s.match(/[\d.()+\-*/^%\s]+$/);
   if (!m) return null;
+  if (m.index > 0 && !/^\s/.test(m[0]) && /[\p{L}_]/u.test(s[m.index - 1])) return null;   // "iphone15+1", "1e5" — не пример
   let e = m[0].replace(/^[^\d(\-]+/, '').trim();
   if (!/\d\s*%?\s*\)?\s*[+\-*/^]\s*\(?\s*-?\s*\d/.test(e)) return null;     // нужен хотя бы один знак между числами
   const flat = e.replace(/\s/g, '');
-  if (/^\+?\d+(-\d+){2,}$/.test(flat) || /^\d{1,2}\/\d{1,2}(\/\d{2,4})?$/.test(flat)) return null;   // телефон или дата
+  if (/^\+?\d+(-\d+){2,}$/.test(flat) || /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(flat)) return null;   // телефон или дата
   const v = evalExpr(e);
   if (v === null || !isFinite(v)) return null;
   const r = Math.abs(v) >= 1e15 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(4) : (+v.toPrecision(12)).toLocaleString('ru-RU', { maximumFractionDigits: 8 });
